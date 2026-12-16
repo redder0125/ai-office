@@ -73,6 +73,14 @@ export function classifyCursor(binaryExists: boolean, output: string, exitCode: 
   return blank(exitCode === 0 ? 'unknown' : 'broken', 'Cursor Agent 상태를 확인하지 못했습니다')
 }
 
+/** Antigravity exposes a local authentication check that does not call a model. */
+export function classifyAntigravity(binaryExists: boolean, exitCode: number | null): ProviderStatus {
+  if (!binaryExists) return blank('missing')
+  if (exitCode === 0) return { ...blank('ready'), authMethod: 'Antigravity account' }
+  if (exitCode === 1) return blank('loggedOut')
+  return blank('unknown', 'Antigravity authentication status could not be checked')
+}
+
 /** Codex app-server를 stdio로 띄워 account/read, model/list를 읽고 바로 끝낸다 */
 export function probeCodex(binary: string, timeoutMs = CODEX_TIMEOUT_MS): Promise<ProviderStatus> {
   if (!fs.existsSync(binary)) return Promise.resolve(blank('missing'))

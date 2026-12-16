@@ -10,13 +10,15 @@ const looksGpt = (m: string, codexModels: string[]) => codexModels.includes(m) |
 /** 엔진과 모델을 맞춘다: Claude 엔진은 Claude 별칭만, GPT 모델 이름이 들어오면 GPT 엔진으로, GPT 엔진에 Claude 별칭이 오면 기본 모델로 */
 export function fitEngineModel(provider: AiProvider | undefined, model: ModelChoice, codexModels: string[] = []): { provider: AiProvider; model: ModelChoice } {
   const p = provider ?? 'claude'
-  if (p === 'codex') return { provider: 'codex', model: CLAUDE_MODELS.has(model) ? 'default' : model }
-  if (CLAUDE_MODELS.has(model)) return { provider: 'claude', model }
-  return looksGpt(model, codexModels) ? { provider: 'codex', model } : { provider: 'claude', model: 'default' }
+  if (p === 'claude') {
+    if (CLAUDE_MODELS.has(model)) return { provider: p, model }
+    return looksGpt(model, codexModels) ? { provider: 'codex', model } : { provider: p, model: 'default' }
+  }
+  return { provider: p, model: CLAUDE_MODELS.has(model) ? 'default' : model }
 }
 
 /** 화면·기록에 쓰는 엔진 이름 (번역하지 않는 고유 이름) */
-export const ENGINE_NAME: Record<AiProvider, string> = { claude: 'Claude', codex: 'GPT', cursor: 'Cursor' }
+export const ENGINE_NAME: Record<AiProvider, string> = { claude: 'Claude', codex: 'GPT', cursor: 'Cursor', antigravity: 'Antigravity' }
 
 /** 지급된 연결 도구 중 그 엔진에서 못 쓰는 것: Codex 설정의 도구는 GPT만, claude.ai 커넥터는 GPT에서 못 붙인다 (카탈로그에 없는 이름은 판단하지 않는다) */
 export function engineUnsupportedMcp(catalog: EquipmentCatalog, equipped: string[], provider: AiProvider): string[] {

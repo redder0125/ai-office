@@ -242,7 +242,7 @@ export function loadHiredStaff(): StoredStaff[] {
       name: r.name,
       role: r.role,
       avatar: r.avatar,
-      provider: r.provider === 'codex' ? 'codex' : r.provider === 'cursor' ? 'cursor' : 'claude',
+      provider: r.provider === 'codex' ? 'codex' : r.provider === 'cursor' ? 'cursor' : r.provider === 'antigravity' ? 'antigravity' : 'claude',
       model: r.model as Staff['model'],
       cwd: r.cwd,
       ownCwd: r.cwd,

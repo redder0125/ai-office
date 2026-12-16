@@ -9,8 +9,9 @@ import { claudeBinaryPath } from './ai/claude'
 import { CLAUDE_LOGIN_ARGS, loginClaudeInBrowser } from './ai/claudeLogin'
 import { codexBinaryPath } from './ai/codex'
 import { loginCodex } from './ai/codexLogin'
-import { classifyClaude, classifyCursor, isRunFailure, isTimedOut, keepPrevOnUnknown, probeCodex } from './ai/providerStatus'
+import { classifyAntigravity, classifyClaude, classifyCursor, isRunFailure, isTimedOut, keepPrevOnUnknown, probeCodex } from './ai/providerStatus'
 import { cursorAgentCommand } from './ai/cursor'
+import { antigravityCommand } from './ai/antigravity'
 import { demoProviders } from './demoLive'
 import { IS_WINDOWS, toolEnv, WHICH } from './platform'
 
@@ -19,6 +20,9 @@ import { IS_WINDOWS, toolEnv, WHICH } from './platform'
 const run = promisify(execFile)
 const STATUS_TIMEOUT_MS = 15_000
 const HOME = os.homedir()
+function parseModelCatalog(output: string) {
+  return [...new Set(output.split(/\r?\n/).map((line) => line.trim()).filter((line) => /^[a-z0-9][a-z0-9._/-]*$/i.test(line)))]
+}
 /** 공식 설치 스크립트·npm 전역 설치가 claude를 두는 곳들 */
 const TERMINAL_CLAUDE_PATHS = IS_WINDOWS
   ? [path.join(HOME, '.local', 'bin', 'claude.exe'), path.join(process.env.APPDATA ?? path.join(HOME, 'AppData', 'Roaming'), 'npm', 'claude.cmd')]
@@ -61,7 +65,7 @@ export async function providerStatus(): Promise<ProvidersStatus> {
       const status = classifyCursor(true, `${stdout}\n${stderr}`, 0)
       if (status.state !== 'ready') return status
       const { stdout: modelOutput } = await run(command.file, [...command.args, 'models'], { timeout: STATUS_TIMEOUT_MS, windowsHide: true })
-      const models = [...modelOutput.matchAll(/^([a-z0-9][a-z0-9._-]*)\s+-\s+/gim)].map((m) => m[1])
+      const models = parseModelCatalog(modelOutput)
       return { ...status, models, defaultModel: models.find((m) => m === 'auto') ?? models[0] ?? '' }
     } catch (e) {
       const x = e as { code?: number; stdout?: string; stderr?: string }
@@ -69,8 +73,23 @@ export async function providerStatus(): Promise<ProvidersStatus> {
       return classifyCursor(true, '', null)
     }
   })()
-  const [c, x, cur] = await Promise.all([claude, probeCodex(codexBinaryPath()), cursor])
-  lastProviders = { claude: keepPrevOnUnknown(lastProviders?.claude, c), codex: keepPrevOnUnknown(lastProviders?.codex, x), cursor: keepPrevOnUnknown(lastProviders?.cursor, cur) }
+  const antigravity = (async () => {
+    const command = antigravityCommand()
+    if (!command) return classifyCursor(false, '', null)
+    try {
+      await run(command.file, [...command.args.slice(0, -1), 'login', '--status'], { timeout: STATUS_TIMEOUT_MS, windowsHide: true })
+      const ready = classifyAntigravity(true, 0)
+      const { stdout } = await run(command.file, [...command.args.slice(0, -1), 'models'], { timeout: STATUS_TIMEOUT_MS, windowsHide: true })
+      const models = parseModelCatalog(stdout)
+      return { ...ready, models, defaultModel: models[0] ?? '' }
+    } catch (e) {
+      const x = e as { code?: number | string }
+      if (x.code === 1 || x.code === '1') return classifyAntigravity(true, 1)
+      return classifyAntigravity(true, null)
+    }
+  })()
+  const [c, x, cur, ag] = await Promise.all([claude, probeCodex(codexBinaryPath()), cursor, antigravity])
+  lastProviders = { claude: keepPrevOnUnknown(lastProviders?.claude, c), codex: keepPrevOnUnknown(lastProviders?.codex, x), cursor: keepPrevOnUnknown(lastProviders?.cursor, cur), antigravity: keepPrevOnUnknown(lastProviders?.antigravity, ag) }
   return lastProviders
 }
 
