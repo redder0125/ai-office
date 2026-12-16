@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { CheckCircle2Icon, CircleAlertIcon, Loader2Icon, LogInIcon, RefreshCwIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import type { AiProvider, ProvidersStatus, ProviderStatus } from '@shared/types'
+import type { AiProvider, InternalAi, ProvidersStatus, ProviderStatus } from '@shared/types'
 import { t, type TKey } from '@shared/i18n'
 import { isProviderStale, providerCardAction } from '@/lib/providerRecheck'
 import { createLatestRequest } from '@/lib/latestRequest'
@@ -14,15 +14,18 @@ import { PROVIDERS as PROVIDER_LIST, PROVIDER_CAPS } from '@shared/providers'
 export const PROVIDERS: AiProvider[] = [...PROVIDER_LIST]
 /** 설정 화면 'AI 공급자' 칸 — 안내 띠가 여기로 스크롤한다 */
 export const PROVIDER_SECTION_ID = 'settings-providers'
-export const PROVIDER_NAME: Record<AiProvider, string> = { claude: 'Claude', codex: 'Codex', cursor: 'Cursor' }
+export const PROVIDER_NAME: Record<AiProvider, string> = Object.fromEntries(
+  PROVIDERS.map((provider) => [provider, PROVIDER_CAPS[provider].displayName]),
+) as Record<AiProvider, string>
 const STATE_KEY: Record<ProviderStatus['state'], TKey> = { missing: 'provider.state.missing', broken: 'provider.state.broken', loggedOut: 'provider.state.loggedOut', ready: 'provider.state.ready', unknown: 'provider.state.unknown' }
-const DESC_KEY: Record<AiProvider, Record<ProviderStatus['state'], TKey>> = {
-  claude: { missing: 'provider.claude.missing', broken: 'provider.claude.broken', loggedOut: 'provider.claude.loggedOut', ready: 'provider.claude.ready', unknown: 'provider.claude.unknown' },
-  codex: { missing: 'provider.codex.missing', broken: 'provider.codex.broken', loggedOut: 'provider.codex.loggedOut', ready: 'provider.codex.ready', unknown: 'provider.codex.unknown' },
-  cursor: { missing: 'provider.codex.missing', broken: 'provider.codex.broken', loggedOut: 'provider.codex.loggedOut', ready: 'provider.codex.ready', unknown: 'provider.codex.unknown' },
-}
+const DESC_KEY = Object.fromEntries(PROVIDERS.map((provider) => [provider, Object.fromEntries(
+  (['missing', 'broken', 'loggedOut', 'ready', 'unknown'] as const).map((state) => [
+    state,
+    provider === 'claude' || provider === 'codex' ? `provider.${provider}.${state}` : `provider.generic.${state}`,
+  ]),
+)])) as Record<AiProvider, Record<ProviderStatus['state'], TKey>>
 
-/** 두 공급자 상태를 함께 조회한다 (Codex는 잠깐 실행해 묻기 때문에 몇 초 걸릴 수 있다) */
+/** 모든 공급자 상태를 함께 조회한다. */
 // 마지막 조회 결과는 화면끼리 함께 쓴다 — 고용 창·프로필을 열 때마다 Codex를 다시 띄우지 않게 (30분 지나면 새로)
 let cached: { status: ProvidersStatus; at: number } | null = null
 
@@ -129,10 +132,10 @@ export function ProviderCard({ provider, status, isChecking, onRecheck, children
   )
 }
 
-/** 두 카드를 나란히 */
+/** 공급자 카드를 반응형 그리드로 표시한다. */
 export function ProviderCards({ status, isChecking, onRecheck, claudeExtra }: { status: ProvidersStatus | null; isChecking: boolean; onRecheck?: () => void; claudeExtra?: React.ReactNode }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {PROVIDERS.map((p) => (
         <ProviderCard key={p} provider={p} status={status?.[p] ?? null} isChecking={isChecking} onRecheck={onRecheck}>
           {p === 'claude' && status?.claude.state === 'loggedOut' && claudeExtra}
@@ -153,10 +156,10 @@ export function RecheckButton({ isChecking, onCheck }: { isChecking: boolean; on
 /** 앱 내부 AI(비서·요약 등) 공급자 고르기 — 준비 안 된 쪽은 못 누른다 ('auto'는 Claude로 보인다. main도 Claude 우선) */
 function InternalAiPicker({ status }: { status: ProvidersStatus | null }) {
   const internalAi = useOffice((s) => s.settings.internalAi)
-  const eligible = PROVIDERS.filter((p): p is 'claude' | 'codex' => PROVIDER_CAPS[p].supportsInternalAi)
-  const selected: AiProvider = internalAi === 'codex' ? 'codex' : 'claude'
+  const eligible = PROVIDERS.filter((p) => PROVIDER_CAPS[p].supportsInternalAi)
+  const selected: AiProvider = eligible.includes(internalAi as AiProvider) ? internalAi as AiProvider : eligible[0]
   // main(aiSelect)과 같은 기준: Claude는 '확인 못 함'도 쓸 수 있는 것으로 본다
-  const isUsable = (p: AiProvider) => (status ? status[p].state === 'ready' || (p === 'claude' && status[p].state === 'unknown') : p === 'claude')
+  const isUsable = (p: AiProvider) => (status ? status[p].state === 'ready' || (p === 'claude' && status[p].state === 'unknown') : p === eligible[0])
   return (
     <div className="flex flex-col gap-1.5 border-t pt-3">
       <span className="text-sm font-medium">{t('provider.internalAi.title')}</span>
@@ -169,7 +172,7 @@ function InternalAiPicker({ status }: { status: ProvidersStatus | null }) {
             aria-checked={selected === p}
             variant={selected === p ? 'default' : 'outline'}
             disabled={selected !== p && !isUsable(p)}
-            onClick={() => void window.office.updateSettings({ internalAi: p })}
+            onClick={() => void window.office.updateSettings({ internalAi: p as InternalAi })}
           >
             {PROVIDER_NAME[p]}
           </Button>
@@ -180,7 +183,7 @@ function InternalAiPicker({ status }: { status: ProvidersStatus | null }) {
   )
 }
 
-/** 설정 화면: AI 공급자 카드 두 장 + 다시 확인 (로그인 창을 연 뒤엔 준비될 때까지 조용히 다시 본다) */
+/** 설정 화면: AI 공급자 카드 + 다시 확인 (로그인 창을 연 뒤엔 준비될 때까지 조용히 다시 본다) */
 export function ProviderSection() {
   const { status, isChecking, check } = useProviders()
   const isClaudeWaiting = status?.claude.state === 'loggedOut'

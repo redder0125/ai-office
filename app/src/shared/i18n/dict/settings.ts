@@ -30,6 +30,36 @@ export default {
   'provider.state.loggedOut': { ko: '로그인 필요', en: 'Sign-in needed', ja: 'ログインが必要', zh: '需要登录' },
   'provider.state.ready': { ko: '준비됨', en: 'Ready', ja: '準備完了', zh: '已就绪' },
   'provider.state.unknown': { ko: '확인 못 함', en: "Couldn't check", ja: '確認できず', zh: '无法确认' },
+  'provider.generic.missing': {
+    ko: '필요한 구성 요소를 찾지 못했어요. 설치 상태를 확인해 주세요.',
+    en: 'A required component could not be found. Check the installation.',
+    ja: '必要なコンポーネントが見つかりません。インストール状態を確認してください。',
+    zh: '找不到所需组件。请检查安装状态。',
+  },
+  'provider.generic.broken': {
+    ko: '구성 요소를 실행하지 못했어요. 다시 확인해 주세요.',
+    en: 'The provider could not be started. Try checking again.',
+    ja: 'プロバイダーを起動できませんでした。もう一度確認してください。',
+    zh: '无法启动该提供方。请重新检查。',
+  },
+  'provider.generic.loggedOut': {
+    ko: '이 공급자에 로그인해야 직원을 추가할 수 있어요.',
+    en: 'Sign in to this provider to add staff.',
+    ja: 'スタッフを追加するには、このプロバイダーにログインしてください。',
+    zh: '登录此提供方后即可添加员工。',
+  },
+  'provider.generic.ready': {
+    ko: '이 공급자로 직원을 추가할 수 있어요.',
+    en: 'You can add staff with this provider.',
+    ja: 'このプロバイダーでスタッフを追加できます。',
+    zh: '可以使用此提供方添加员工。',
+  },
+  'provider.generic.unknown': {
+    ko: '상태를 확인하지 못했어요. 다시 확인해 주세요.',
+    en: 'Could not check the status. Try again.',
+    ja: '状態を確認できませんでした。もう一度お試しください。',
+    zh: '无法确认状态。请重试。',
+  },
   'provider.claude.missing': {
     ko: '앱에 들어 있는 Claude 프로그램을 찾지 못했어요. 앱을 다시 설치해 주세요.',
     en: 'Couldn\'t find the Claude program bundled with the app. Please reinstall the app.',
