@@ -148,8 +148,8 @@ export async function findCodexCli(): Promise<string | null> {
 }
 
 /** 사무실 직원의 대화를 Claude Code(터미널)에서 이어서 연다. 세션은 시작한 폴더 기준으로 저장돼 있어 그 폴더에서 --resume 한다 */
-export async function openResumeInTerminal(cwd: string, sessionId: string, provider: 'claude' | 'codex' | 'cursor' = 'claude'): Promise<boolean> {
-  if (provider === 'cursor') return false
+export async function openResumeInTerminal(cwd: string, sessionId: string, provider: 'claude' | 'codex' | 'cursor' | 'antigravity' = 'claude'): Promise<boolean> {
+  if (provider === 'cursor' || provider === 'antigravity') return false
   const isCodex = provider === 'codex'
   const bin = isCodex ? await findCodexCli() : terminalClaude()
   if (!bin) return false

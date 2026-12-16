@@ -6,6 +6,7 @@ import { t } from '../shared/i18n/index.ts'
 import type { Approval, AutoApproveState, ChatMessage, AutoHandled, DailyRecord, LogEntry, Manual, OfficeSnapshot, SecretaryCompare, Task } from '../shared/types.ts'
 import { approvalHeadline } from '../shared/approvalEffect.ts'
 import { countsAsStaff } from '../shared/quickChat.ts'
+import { ENGINE_NAME } from '../shared/engineModel.ts'
 
 /** 도구 결과 한 번의 상한 (글자) */
 export const COMPACT_MAX = 6000
@@ -45,7 +46,7 @@ export function compactOverview(snap: OfficeSnapshot, section: OverviewSection =
   if (section === 'all' || section === 'people') {
     const external = snap.staff.filter((s) => s.kind === 'external').length
     out.push(`## 직원 (고용 ${hired.length}명: ${counts || '없음'}${external ? ` · 외부 세션 ${external}` : ''})`)
-    for (const s of hired) out.push(`- ${s.name} [${s.id}] ${s.role} · 엔진 ${s.provider === 'codex' ? 'GPT' : 'Claude'}${team(s.teamId) ? ` · ${team(s.teamId)}` : ''} · ${STATUS[s.status] ?? s.status} ${ago(s.statusSince, now)}${s.activity ? ` · ${clip(s.activity, 60)}` : ''}${s.approvals.length ? ` · 대기 ${s.approvals.length}` : ''}`)
+    for (const s of hired) out.push(`- ${s.name} [${s.id}] ${s.role} · 엔진 ${ENGINE_NAME[s.provider]}${team(s.teamId) ? ` · ${team(s.teamId)}` : ''} · ${STATUS[s.status] ?? s.status} ${ago(s.statusSince, now)}${s.activity ? ` · ${clip(s.activity, 60)}` : ''}${s.approvals.length ? ` · 대기 ${s.approvals.length}` : ''}`)
   }
   if (section === 'all' || section === 'approvals') {
     const approvals = snap.staff.flatMap((s) => s.approvals.map((a) => ({ a, s })))

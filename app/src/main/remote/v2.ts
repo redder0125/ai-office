@@ -96,7 +96,7 @@ export const V2_METHODS: Record<OfficeMethod, MethodSpec> = {
   interrupt: R('s s? a?', [2]),
   waitingAction: R('s s s'),
   resumeInTerminal: P('open_on_pc', 's'),
-  // 엔진 바꾸기: 로그인 상태·쉬는 중인지는 PC(office.changeEngine)가 다시 확인하고, 엔진 값도 claude·codex만 받는다
+  // 엔진 바꾸기: 로그인 상태·쉬는 중인지는 PC(office.changeEngine)가 다시 확인한다
   changeEngine: R('s s'),
   // 빠른 대화: 휴대폰에서도 시작·닫기·삭제 (시작은 작업 폴더·승인 방식을 PC가 정한다 — restrict가 기본 폴더와 'ask'로 채움)
   startQuickChat: S('o'),

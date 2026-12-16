@@ -9,6 +9,7 @@ import { BROWSER_EQUIPMENT } from '@shared/browserTools'
 import { COMPUTER_EQUIPMENT } from '@shared/computerTools'
 import type { CustomMcp } from '@shared/customMcp'
 import type { AiProvider, Equipment, EquipmentCatalog, EquipmentMcp, McpSourceKind } from '@shared/types'
+import { PROVIDER_CAPS } from '@shared/providers'
 import { useOffice } from '@/store'
 import { McpAddDialog, type McpAddTab } from './McpAddDialog'
 import { DuoIcon, IconText } from '@/components/duo-icon'
@@ -48,13 +49,14 @@ export function McpSection({
   setEq: React.Dispatch<React.SetStateAction<Equipment>>
   catalog: EquipmentCatalog | null
   setCatalog: (c: EquipmentCatalog) => void
-  /** 직원의 공급자 — 연결할 수 없는 출처는 숨긴다 (Claude 직원: Codex 설정, Codex 직원: claude.ai 커넥터) */
+  /** The staff member's provider; hide sources that provider cannot use. */
   provider?: AiProvider
 }) {
   const isSharedLogin = useOffice((s) => s.settings.sharedBrowserLogin === true)
   const [refresh, setRefresh] = useState<RefreshState>('idle')
   const [dialog, setDialog] = useState<{ tab: McpAddTab; editing: CustomMcp | null } | null>(null)
-  const servers = (catalog?.mcpServers ?? []).filter((m) => (provider === 'codex' ? m.sourceKind !== 'claudeai' : m.sourceKind !== 'codex'))
+  const blockedSources: readonly McpSourceKind[] = PROVIDER_CAPS[provider].blockedMcpSources
+  const servers = (catalog?.mcpServers ?? []).filter((m) => !blockedSources.includes(m.sourceKind ?? 'user'))
   const kindOf = (m: EquipmentMcp): McpSourceKind => (m.isBuiltin ? 'builtin' : (m.sourceKind ?? 'user'))
 
   const handleRefresh = async () => {

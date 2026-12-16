@@ -2,6 +2,7 @@ import { app, dialog, ipcMain, type BrowserWindow } from 'electron'
 import os from 'node:os'
 import path from 'node:path'
 import { t } from '../shared/i18n/index.ts'
+import { PROVIDERS } from '../shared/providers.ts'
 import type { TKey } from '../shared/i18n/dict/index.ts'
 import { encodeLook, randomLook } from '../shared/look.ts'
 import {
@@ -67,14 +68,15 @@ function applyPack(office: Office, pack: PackFile, excluded: string[]): PackResu
   return { ok: true, message: head + tail, staffIds: hired.map((s) => s.id) }
 }
 
-/** 마켓 항목도 파일과 같은 검증·채용 길을 탄다. 엔진은 claude·codex만 받고, 없으면 준비된 엔진으로 정한다.
+/** 마켓 항목도 파일과 같은 검증·채용 길을 탄다. 엔진이 없으면 준비된 엔진으로 정한다.
  * 파일이 필요 없어 OfficeApi.hireMarket으로 PC 화면·휴대폰(원격 v2) 모두 부른다 (officeHandlers) */
 export function hireMarket(office: Office, id: string, provider: unknown): PackResult {
   const tpl = STAFF_MARKET.find((m) => m.id === id)
   if (!tpl) return failed({ key: 'pack.err.marketMissing' })
-  if (provider !== undefined && provider !== 'claude' && provider !== 'codex') return failed({ key: 'pack.err.provider' })
+  const selectedProvider = PROVIDERS.find((p) => p === provider)
+  if (provider !== undefined && !selectedProvider) return failed({ key: 'pack.err.provider' })
   const status = lastProviderStatus()
-  const fit = fitEngineModel(provider ?? defaultProvider(status), tpl.model, status?.codex.models ?? [])
+  const fit = fitEngineModel(selectedProvider ?? defaultProvider(status), tpl.model, status?.codex.models ?? [])
   const entry: PackStaff = {
     name: t(`pack.market.${tpl.id}.name` as TKey),
     role: tpl.role,

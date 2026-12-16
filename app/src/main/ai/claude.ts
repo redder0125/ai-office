@@ -311,8 +311,8 @@ export class ClaudeRuntime implements AgentRuntime {
     if (m.type === 'assistant') {
       const ctx = contextOf(m.message.usage)
       if (ctx) emit({ type: 'context', tokens: ctx })
-      // 로그인 안 됨 글(영어 원문)은 보고로 남기지 않는다 — 결과에서 쉬운 안내로 바꿔 오류로 넘긴다 (#20)
-      if (this.login.see(m.error)) return
+      // Keep provider output visible; the result event still marks authentication failures as errors.
+      this.login.see(m.error)
       for (const b of m.message.content) {
         if (b.type === 'text' && b.text.trim()) emit({ type: 'text', text: b.text })
         if (b.type === 'tool_use' && EDIT_TOOLS.has(b.name)) {
@@ -329,9 +329,9 @@ export class ClaudeRuntime implements AgentRuntime {
       this.pruneSent()
       // API 오류는 subtype success·is_error true로 온다 ("API Error: Can't reach the API server … (ENOTFOUND)", "API Error: 500 …") — 실패로 넘긴다.
       // 받는 쪽은 결과 글을 오류 사유로 쓰고, 인터넷 오류면 받은 일을 보관했다가 이어 간다
-      // 로그인 안 됨도 실패로 — 받는 쪽은 결과 글(4개 언어 안내)을 오류 사유로 보여 준다 (#20)
+      // Authentication failures remain errors, but preserve the provider's original diagnostic text.
       const isLoginFail = this.login.settle(m.is_error, m.subtype === 'success' ? m.result : '')
-      emit({ type: 'result', ok: m.subtype === 'success' && !m.is_error && !isLoginFail, subtype: m.subtype, text: isLoginFail ? t('claude.loginNeeded.staff') : m.subtype === 'success' ? m.result : '', numTurns: m.num_turns, costUsd: m.total_cost_usd, ...usageTotals(m.modelUsage) })
+      emit({ type: 'result', ok: m.subtype === 'success' && !m.is_error && !isLoginFail, subtype: m.subtype, text: m.subtype === 'success' ? m.result : '', numTurns: m.num_turns, costUsd: m.total_cost_usd, ...usageTotals(m.modelUsage) })
       this.setHelpers(pruneEnded(this.helpers))
     }
   }

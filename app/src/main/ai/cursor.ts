@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import type { AiProvider, Attachment } from '../../shared/types'
 import type { AgentRuntime, RuntimeEvent, RuntimeStartOpts, RuntimeTuning, ToolDecision } from './types'
+import { isAcpQuotaFailure } from './acp'
 
 const WINDOWS_CLI = path.join(os.homedir(), 'AppData', 'Local', 'cursor-agent', 'agent.ps1')
 export function cursorAgentCommand(): { file: string; args: string[] } | null {
@@ -28,6 +29,7 @@ export class CursorRuntime implements AgentRuntime {
   private queuedText: string[] = []
   private turnAbort: AbortController | null = null
   private tuning: RuntimeTuning = { fast: false }
+  private turnText = ''
   get isOpen() { return Boolean(this.child && this.sessionId) }
   get queued() { return this.queuedText.length }
   get backlog() { return Math.max(0, this.queuedText.length - (this.running ? 1 : 0)) }
@@ -74,7 +76,11 @@ export class CursorRuntime implements AgentRuntime {
     }
   }
   private update(u: Json) {
-    if (u.sessionUpdate === 'agent_message_chunk') this.emit({ type: 'textDelta', text: u.content?.text ?? '' })
+    if (u.sessionUpdate === 'agent_message_chunk') {
+      const text = u.content?.text ?? ''
+      this.turnText += text
+      this.emit({ type: 'textDelta', text })
+    }
     if (u.sessionUpdate === 'tool_call' || u.sessionUpdate === 'tool_call_update') {
       const tool = u.name ?? u.title ?? 'Cursor tool'
       this.emit({ type: 'backgroundTasks', tasks: u.status === 'in_progress' || u.status === 'pending' ? [tool] : [] })
@@ -105,12 +111,15 @@ export class CursorRuntime implements AgentRuntime {
     if (this.running || !this.sessionId || !this.queuedText.length) return
     this.running = true
     const text = this.queuedText.shift()!
+    this.turnText = ''
     this.turnAbort = new AbortController()
-    this.emit({ type: 'text', text: '' })
     try {
       const prompt = this.opts?.systemPromptAppend ? `${this.opts.systemPromptAppend}\n\n${text}` : text
       await this.rpc('session/prompt', { sessionId: this.sessionId, prompt: [{ type: 'text', text: prompt }] })
-      this.emit({ type: 'result', ok: true, subtype: 'success', text: '', numTurns: 1, costUsd: 0, tokensIn: 0, tokensOut: 0 })
+      const answer = this.turnText.trim()
+      const quotaFailure = isAcpQuotaFailure(answer)
+      if (!quotaFailure && answer) this.emit({ type: 'text', text: answer })
+      this.emit({ type: 'result', ok: !quotaFailure, subtype: quotaFailure ? 'error' : 'success', text: quotaFailure ? answer : '', numTurns: 1, costUsd: 0, tokensIn: 0, tokensOut: 0 })
     } catch (e) { this.emit({ type: 'result', ok: false, subtype: 'error', text: e instanceof Error ? e.message : String(e), numTurns: 1, costUsd: 0, tokensIn: 0, tokensOut: 0 }) }
     finally { this.turnAbort = null; this.running = false; void this.drain() }
   }

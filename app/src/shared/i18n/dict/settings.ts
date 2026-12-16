@@ -86,10 +86,10 @@ export default {
     zh: '由于尚未登录 Claude，无法回答。秘书和员工使用的是单独的 **Claude Code** 登录，而不是 Claude 桌面应用。\n\n1. 在[打开 Claude 登录页面](#view=providers)中点击[登录]。如果您会用终端，也可以在终端（Windows 为 PowerShell）中运行 `claude`，然后输入 `/login`。\n2. 登录完成后点击[重新检查]，再回到这里点击[重新发送]。',
   },
   'claude.loginNeeded.staff': {
-    ko: 'Claude 로그인이 안 돼 있어 일을 하지 못했어요. 설정 > AI·업무 > AI 계정에서 Claude [로그인]을 누르거나, 터미널(윈도우는 PowerShell)에서 claude를 실행해 /login 한 뒤 다시 지시해 주세요. (Claude 데스크톱 앱 로그인과는 따로예요)',
-    en: "Couldn't work because Claude isn't signed in. Press Claude [Sign in] in Settings > AI & work > AI accounts, or run claude in a terminal (PowerShell on Windows) and type /login, then give the instruction again. (This is separate from the Claude desktop app sign-in.)",
-    ja: 'Claudeにログインしていないため、作業できませんでした。設定 > AI・業務 > AIアカウントでClaudeの[ログイン]を押すか、ターミナル（WindowsはPowerShell）で claude を実行して /login したあと、もう一度指示してください。（Claudeデスクトップアプリのログインとは別です）',
-    zh: '由于尚未登录 Claude，无法工作。请在 设置 > AI与工作 > AI 账号 中点击 Claude 的[登录]，或在终端（Windows 为 PowerShell）中运行 claude 并输入 /login，然后重新下达指示。（这与 Claude 桌面应用的登录是分开的）',
+    ko: 'Claude Code에서 로그인 오류가 발생해 일을 마치지 못했어요. 오류 원문을 확인해 주세요. 로그인 문제라면 설정 > AI·업무 > AI 계정에서 Claude 상태를 확인할 수 있어요.',
+    en: 'Claude Code could not complete the task because of an authentication error. Check the original error details. If this is a sign-in issue, check Claude in Settings > AI & work > AI accounts.',
+    ja: 'Claude Codeで認証エラーが発生し、作業を完了できませんでした。エラーの詳細を確認してください。ログインの問題であれば、設定 > AI・業務 > AIアカウントでClaudeの状態を確認できます。',
+    zh: 'Claude Code 遇到身份验证错误，无法完成任务。请查看错误详情。如为登录问题，可在 设置 > AI与工作 > AI 账号 中检查 Claude 状态。',
   },
   'provider.claude.unknown': {
     ko: 'Claude 상태를 확인하지 못했어요. 잠시 뒤 다시 확인해 주세요.',

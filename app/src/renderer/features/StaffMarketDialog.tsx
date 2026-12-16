@@ -22,8 +22,13 @@ export function StaffMarketDialog({ open, onOpenChange, onHired }: { open: boole
   const providers = useProviders(open)
   const isBoth = isBothReady(providers.status)
   // 상태를 아직 모르면 엔진을 보내지 않는다 (main이 준비된 엔진으로 정한다)
-  const engineOf = (item: PackMarketItem): AiProvider | undefined =>
-    isBoth ? picked[item.id] ?? recommendedEngine(item.role)?.provider ?? defaultProvider(providers.status) : providers.status ? defaultProvider(providers.status) : undefined
+  const engineOf = (item: PackMarketItem): AiProvider | undefined => {
+    if (!providers.status) return undefined
+    const chosen = picked[item.id]
+    if (chosen && providers.status[chosen].state === 'ready') return chosen
+    const recommended = recommendedEngine(item.role)?.provider
+    return recommended && providers.status[recommended].state === 'ready' ? recommended : defaultProvider(providers.status)
+  }
 
   useEffect(() => {
     if (!open) return

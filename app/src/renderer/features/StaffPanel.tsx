@@ -15,6 +15,7 @@ import { useOffice, useWorkMode } from '@/store'
 import { DEFAULT_LOG_FONT_SIZE, logFontSizes, logFontStep, sanitizeLogFont } from '@/lib/logFont'
 import { newStaffApprovalMode, ROLE_PRESETS, type AiProvider, type ApprovalMode, type LogEntry, type LogType, type ModelChoice, type Staff } from '@shared/types'
 import { ENGINE_NAME } from '@shared/engineModel'
+import { PROVIDERS, PROVIDER_CAPS } from '@shared/providers'
 import { AvatarEditor } from './AvatarEditor'
 import { EquipCard, EquipmentTab } from './EquipmentTab'
 import { RefDocsEditor } from './RefDocsEditor'
@@ -143,13 +144,12 @@ const LOG_COLOR: Partial<Record<LogType, string>> = {
 /** 기본 모델만 번역하고 모델 이름은 그대로 */
 const modelLabel = (model: Staff['model']) => (model === 'default' ? t('staffPanel.model.default') : claudeModelName(model))
 
-/** 프로필의 모델 고르기 — Codex 직원은 Codex가 알려 준 모델 목록 (고른 모델이 목록에 없어도 남겨 둔다) */
+/** 프로필의 모델 고르기 — 공급자가 알려 준 모델 목록 (고른 모델이 목록에 없어도 남겨 둔다) */
 function ModelSelect({ staff }: { staff: Staff }) {
-  const isCodex = staff.provider === 'codex'
-  const { status } = useProviders(isCodex)
-  const codexModels = status?.codex.models ?? []
+  const { status } = useProviders()
+  const providerModels = status?.[staff.provider].models ?? []
   const onChange = (e: ChangeEvent<HTMLSelectElement>) => void window.office.updateStaff(staff.id, { model: e.target.value as ModelChoice })
-  if (!isCodex) {
+  if (staff.provider === 'claude') {
     // Claude: 기본 → Fable → Opus → Sonnet → Haiku, 오른쪽에 사용량 점(글자), 기본 아래 구분선
     return (
       <NativeSelect value={staff.model} onChange={onChange}>
@@ -162,7 +162,7 @@ function ModelSelect({ staff }: { staff: Staff }) {
       </NativeSelect>
     )
   }
-  const options = ['default', ...codexModels, ...(staff.model === 'default' || codexModels.includes(staff.model) ? [] : [staff.model])]
+  const options = ['default', ...providerModels, ...(staff.model === 'default' || providerModels.includes(staff.model) ? [] : [staff.model])]
   return (
     <NativeSelect value={staff.model} onChange={onChange}>
       {options.map((m) => (
@@ -174,14 +174,14 @@ function ModelSelect({ staff }: { staff: Staff }) {
   )
 }
 
-const ENGINES: AiProvider[] = ['claude', 'codex']
+const ENGINES: AiProvider[] = [...PROVIDERS]
 
 /** 프로필의 엔진 고르기 — 쉬는 중이고 연결된 엔진만, 바꾸기 전에 대화가 새로 시작된다고 확인받는다 (휴대폰도 원격으로 같은 길) */
 function EngineSelect({ staff }: { staff: Staff }) {
   const { status } = useProviders()
   const [note, setNote] = useState('')
   const [isChanging, setIsChanging] = useState(false)
-  const isBusy = staff.status === 'working' || staff.status === 'waiting'
+  const isBusy = staff.status === 'working' || staff.status === 'waiting' || staff.status === 'netWait'
   // 상태를 아직 모르면 막지 않는다 (바꿀 때 PC가 다시 확인한다)
   const isReady = (p: AiProvider) => !status || status[p].state === 'ready'
   const handleChange = async (provider: AiProvider) => {
@@ -644,7 +644,7 @@ function PanelBody({ staff, width, onResize }: { staff: Staff; width: number; on
             {(close) => (
               <>
                 {/* 사무실에서 나눈 대화를 터미널의 Claude Code에서 그대로 이어 쓴다 (쉬는 중일 때만) */}
-                {isHired && staff.sessionId && (
+                {isHired && staff.sessionId && PROVIDER_CAPS[staff.provider].supportsTerminalResume && (
                   <PopMenuItem
                     icon={<SquareTerminalIcon />}
                     onClick={() => (close(), void handleResume())}
@@ -1074,7 +1074,7 @@ function Profile({ staff }: { staff: Staff }) {
         <label className="flex flex-col gap-1 text-xs">
           <span className="text-muted-foreground">{t('staffPanel.profile.model')}</span>
           <ModelSelect staff={staff} />
-          {staff.provider !== 'codex' && <span className="text-muted-foreground text-[11px]">{t('staffPanel.profile.dots')}</span>}
+          {staff.provider === 'claude' && <span className="text-muted-foreground text-[11px]">{t('staffPanel.profile.dots')}</span>}
         </label>
         <label className="flex flex-col gap-1 text-xs">
           <span className="text-muted-foreground">{t('staffPanel.profile.team')} {team?.leadId === staff.id && (isWorkMode ? t('staffPanel.profile.lead') : t('staffPanel.profile.leader'))}</span>

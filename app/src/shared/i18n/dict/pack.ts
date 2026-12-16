@@ -240,7 +240,7 @@ export default {
   'pack.err.labMissing': { ko: '프로젝트를 찾을 수 없어요.', en: 'The project cannot be found.', ja: 'プロジェクトが見つかりません。', zh: '找不到该项目。' },
   'pack.err.labNoMembers': { ko: '이 프로젝트에는 직원이 없어 내보낼 수 없어요.', en: 'This project has no staff, so it cannot be exported.', ja: 'このプロジェクトにはスタッフがいないため書き出せません。', zh: '该项目没有员工，无法导出。' },
   'pack.err.marketMissing': { ko: '마켓에서 그 직원을 찾을 수 없어요.', en: 'That staff member is not in the market.', ja: 'マーケットにそのスタッフがいません。', zh: '员工市场中没有该员工。' },
-  'pack.err.provider': { ko: 'AI 엔진은 Claude나 GPT 중에서 골라 주세요.', en: 'Choose Claude or GPT as the AI engine.', ja: 'AIエンジンは Claude か GPT から選んでください。', zh: '请从 Claude 或 GPT 中选择 AI 引擎。' },
+  'pack.err.provider': { ko: 'AI 엔진을 확인해 주세요.', en: 'Choose a supported AI engine.', ja: '対応する AI エンジンを選んでください。', zh: '请选择受支持的 AI 引擎。' },
   'engine.recommended': { ko: '추천', en: 'Recommended', ja: 'おすすめ', zh: '推荐' },
   'engine.reason.lead': {
     ko: '일을 나누고 맡기는 사무실 도구를 가장 안정적으로 써요.',

@@ -7,6 +7,7 @@ import type { AiProvider } from '../shared/types.ts'
 
 // 빠른 대화 삭제 때 AI 쪽 세션 기록 파일도 함께 지운다 (대표 결정: 삭제하면 항상 같이)
 // Claude: ~/.claude/projects/<폴더>/<세션>.jsonl · Codex: ~/.codex/sessions/YYYY/MM/DD/rollout-…-<id>.jsonl
+// Cursor·Antigravity do not store sessions in either location.
 // 찾은 파일이 이 두 폴더 밖이면 지우지 않는다. electron 없이 돈다 (테스트는 home을 임시 폴더로)
 
 /** 세션 기록 폴더 (엔진별) */
@@ -14,7 +15,7 @@ export const sessionRoot = (provider: AiProvider, home = os.homedir()) => (provi
 
 /** 세션 기록 파일 경로 (엔진별 폴더 안에서만, 없거나 이상한 id면 null) */
 function sessionFileOf(provider: AiProvider, sessionId: string, home: string): string | null {
-  if (provider === 'cursor') return null
+  if (provider === 'cursor' || provider === 'antigravity') return null
   if (!sessionId || /[\\/]|\.\./.test(sessionId)) return null
   const root = sessionRoot(provider, home)
   const file = provider === 'codex' ? findCodexRollout(root, sessionId) : findSessionFile(root, sessionId)
@@ -80,7 +81,7 @@ export function deleteSessionFile(provider: AiProvider, sessionId: string, home 
       if (fs.existsSync(file)) return 'failed'
     }
   }
-  const side = provider === 'codex' ? null : claudeSideDirOf(sessionId, home)
+  const side = provider === 'claude' ? claudeSideDirOf(sessionId, home) : null
   if (side === 'error') return 'failed'
   if (side) {
     try {

@@ -1,6 +1,7 @@
 import { READ_ONLY_BASH, RISKY_BASH } from './bashPolicy.ts'
 import { AVATAR_LIMIT, canonicalAvatar } from './look.ts'
 import { ROLE_PRESETS, type AiProvider, type ApprovalMode, type Equipment, type ModelChoice } from './types.ts'
+import { PROVIDERS, PROVIDER_CAPS } from './providers.ts'
 import { t } from './i18n/index.ts'
 import { MANUAL_NAME_RE, TITLE_MAX, cleanTitle } from './manualName.ts'
 import type { TKey } from './i18n/dict/index.ts'
@@ -28,7 +29,7 @@ export const PACK_LIMITS = {
 } as const
 
 const MODELS: readonly ModelChoice[] = ['default', 'fable', 'opus', 'sonnet', 'haiku']
-const GPT_MODEL_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/
+const PROVIDER_MODEL_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/
 // 경로를 뜻하는 키 — 하나라도 있으면 파일 전체를 거절한다
 const PATH_KEYS: ReadonlySet<string> = new Set(['cwd', 'owncwd', 'refdocs', 'path', 'projectdir', 'dir', 'folder', 'workdir', 'filepath'])
@@ -225,10 +226,10 @@ function readStaff(raw: unknown): PackStaff {
   // 직무는 고용 화면에서 직접 입력할 수 있으니 목록에 없는 이름도 받는다. 빈 값과 너무 긴 값만 막는다
   const role = typeof raw.role === 'string' ? raw.role.trim() : ''
   if (role.length < 1 || role.length > PACK_LIMITS.roleMax) return fail('pack.err.role', { name: String(raw.name ?? '').slice(0, 40), max: PACK_LIMITS.roleMax })
-  if (raw.provider !== undefined && raw.provider !== 'claude' && raw.provider !== 'codex') return fail('pack.err.model', { model: String(raw.provider).slice(0, 30) })
-  const provider: AiProvider = raw.provider === 'codex' ? 'codex' : 'claude'
-  // Claude는 별칭만, GPT는 모델 이름 모양만 본다 (실제로 쓸 수 있는지는 엔진이 정한다)
-  const modelOk = typeof raw.model === 'string' && (provider === 'codex' ? raw.model === 'default' || GPT_MODEL_RE.test(raw.model) : MODELS.includes(raw.model as ModelChoice))
+  if (raw.provider !== undefined && !PROVIDERS.includes(raw.provider as AiProvider)) return fail('pack.err.model', { model: String(raw.provider).slice(0, 30) })
+  const provider: AiProvider = PROVIDERS.includes(raw.provider as AiProvider) ? (raw.provider as AiProvider) : 'claude'
+  // Alias-based Claude models use a fixed list; dynamic providers accept provider model IDs.
+  const modelOk = typeof raw.model === 'string' && (PROVIDER_CAPS[provider].modelMode === 'dynamic' ? raw.model === 'default' || PROVIDER_MODEL_RE.test(raw.model) : MODELS.includes(raw.model as ModelChoice))
   if (!modelOk) return fail('pack.err.model', { model: String(raw.model ?? '').slice(0, 30) })
   if (typeof raw.avatar !== 'number' || !Number.isInteger(raw.avatar) || raw.avatar < 0 || raw.avatar >= AVATAR_LIMIT) return fail('pack.err.avatar')
   if (raw.manuals !== undefined && (!Array.isArray(raw.manuals) || raw.manuals.length > PACK_LIMITS.manualsPerStaff)) return fail('pack.err.manualCount')

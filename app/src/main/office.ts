@@ -86,6 +86,7 @@ import { bubbleText, canMerge, finishPlan, stripPosted, type MidBubble } from '.
 import { clampRecordLimit, pageLogs, RECORD_PAGE, RECORD_RECENT } from '../shared/recordLogs'
 import { answersText } from '../shared/chatApproval'
 import { defaultProvider, ENGINE_NAME, engineUnsupportedMcp, fitEngineModel, isEngineMismatch } from '../shared/engineModel'
+import { PROVIDER_CAPS } from '../shared/providers.ts'
 import { hireDefaults } from '../shared/tokenSaving.ts'
 import { findCodexCli, lastProviderStatus, openResumeInTerminal, providerStatus } from './setup'
 import { hasOpenDelegation, type DelegationInput } from '../shared/delegation'
@@ -895,7 +896,11 @@ export class Office extends EventEmitter<{
 
   /** 보관 중인 직원이 쓰는 AI 서버에 닿는지 가볍게 본다 (응답 코드와 상관없이 답이 오면 연결된 것) */
   private async isApiReachable() {
-    const hosts = new Set(this.netParked.ids().map((id) => (this.hired.get(id)?.provider === 'codex' ? 'https://chatgpt.com' : 'https://api.anthropic.com')))
+    const hosts = new Set(this.netParked.ids().flatMap((id) => {
+      const provider = this.hired.get(id)?.provider
+      return provider === 'claude' ? ['https://api.anthropic.com'] : provider === 'codex' ? ['https://chatgpt.com'] : []
+    }))
+    if (hosts.size === 0) return true
     for (const url of hosts) {
       try {
         await net.fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(5000) })
@@ -1055,12 +1060,13 @@ export class Office extends EventEmitter<{
     return live
   }
 
-  /** 직원 대화를 Claude Code에서 이어서 연다. 일하는 중이면 막고, 열기 전에 사무실 쪽 세션을 닫아 다음 지시 때 터미널 대화까지 이어받게 한다 */
+  /** Continue a supported staff conversation in a terminal and close the office session first. */
   async resumeInTerminal(staffId: string): Promise<string> {
     const s = this.hired.get(staffId)
     if (!s) return t('officeMsg.openNoStaff')
     if (!s.sessionId) return t('officeMsg.openNoSession')
     if (s.status === 'working' || s.status === 'waiting' || s.status === 'netWait') return t('officeMsg.openBusy')
+    if (!PROVIDER_CAPS[s.provider].supportsTerminalResume) return t('staffPanel.resume.error', { engine: ENGINE_NAME[s.provider] })
     // 열 수 없으면(Codex CLI 없음) 사무실 쪽 세션은 그대로 둔다
     if (s.provider === 'codex' && !(await findCodexCli())) return t('staffPanel.resume.codexMissing')
     this.manager.restart(staffId)
@@ -1197,7 +1203,7 @@ export class Office extends EventEmitter<{
   }
 
   /**
-   * 직원 엔진(Claude ↔ GPT)을 바꾼다 — 화면·비서 공통 입구. 쉬는 중이고 새 엔진이 준비(설치·로그인)됐을 때만.
+   * 직원 엔진을 바꾼다 — 화면·비서 공통 입구. 쉬는 중이고 새 엔진이 준비(설치·로그인)됐을 때만.
    * 모델은 새 엔진 기본값, 세션은 새로 시작(이전 대화는 다른 엔진으로 못 넘긴다). 장비는 그대로 두고 새 엔진에서 못 쓰는 연결 도구만 알린다
    * (세션을 열 때 엔진에 맞는 것만 붙으므로 되돌리면 다시 쓰인다). 업무 기록·카드·이름·직무·지침·랩은 건드리지 않는다
    */
@@ -3768,9 +3774,9 @@ export class Office extends EventEmitter<{
   async refreshEquipment(cwd: string, provider?: AiProvider) {
     // Codex 설정의 MCP 서버·스킬도 같이 다시 읽는다 (Codex가 없거나 실패해도 Claude 쪽 확인은 계속)
     if (lastProviderStatus()?.codex.state === 'ready') await refreshCodexAssets(codexBinaryPath(), [cwd || os.homedir()]).catch(() => {})
-    // claude.ai 커넥터는 Claude에만 있다 — GPT 직원 탭이거나 Claude가 준비되지 않았으면 Claude를 부르지 않는다 (Codex 기준으로 끝)
+    // claude.ai connectors are only available to providers that do not block that source.
     const ps = lastProviderStatus()
-    if (provider === 'codex' || (ps && ps.claude.state !== 'ready' && ps.codex.state === 'ready')) return equipmentCatalog(cwd)
+    if ((provider && (PROVIDER_CAPS[provider].blockedMcpSources as readonly import('../shared/types').McpSourceKind[]).includes('claudeai')) || (ps && ps.claude.state !== 'ready' && ps.codex.state === 'ready')) return equipmentCatalog(cwd)
     const status = await probeMcpStatus(cwd || os.homedir())
     if (status) {
       setMcpProbe({
@@ -5240,8 +5246,9 @@ ${m.summary}`, teamId: this.teamOf(chair.id)?.id ?? null, labId: lab?.id ?? null
 
   // ── 플랜 한도 보류 ────────────────────────────────────
 
-  /** 그 엔진의 사용량으로 본 보류 — Claude 직원은 Claude 플랜, GPT 직원은 Codex 한도 */
+  /** Apply plan holds only to providers that expose plan usage. */
   private currentHold(provider: AiProvider = 'claude') {
+    if (!PROVIDER_CAPS[provider].hasPlanUsage) return NO_HOLD
     return planHold(provider === 'codex' ? this.codexUsage : this.planUsage, Date.now(), this.holdBypassUntil)
   }
 
