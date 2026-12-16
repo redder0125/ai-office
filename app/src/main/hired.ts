@@ -295,6 +295,7 @@ class Worker {
   /** 대화가 길어졌으면 새 대화로 시작하고, 지시 앞에 직전 보고를 인수인계로 붙인다 (이전 대화는 기록에 그대로 남는다) */
   private rotateIfLong(text: string, fresh: boolean) {
     const sessionId = this.staff.sessionId
+    if (this.staff.provider === 'cursor') return text
     // 대화 기억 '최대'면 넘기지 않는다
     const limits = rotateLimits(this.staff.memory)
     if (!sessionId || !limits) return text

@@ -16,11 +16,11 @@ export interface ChipEngine {
  * 값이 있는 엔진 중 직원이 실제로 쓰는 엔진만 고른다 (Claude 먼저).
  * 쓰는 엔진의 값이 아직 없으면(직원 없음·막 바꾼 직후) 값이 있는 엔진을 그대로 보여 준다
  */
-export function chipEngines(usage: Record<AiProvider, PlanUsage[]>, usedProviders: ReadonlySet<AiProvider>): ChipEngine[] {
+export function chipEngines(usage: Partial<Record<AiProvider, PlanUsage[]>>, usedProviders: ReadonlySet<AiProvider>): ChipEngine[] {
   const withData = PROVIDERS
     .map((provider) => ({
       provider,
-      usage: usage[provider].filter((u) => CHIP_TYPES.has(u.type) && u.percent !== null).sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type)),
+      usage: (usage[provider] ?? []).filter((u) => CHIP_TYPES.has(u.type) && u.percent !== null).sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type)),
     }))
     .filter((e) => e.usage.length > 0)
   const used = withData.filter((e) => usedProviders.has(e.provider))

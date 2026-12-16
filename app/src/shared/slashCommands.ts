@@ -1,7 +1,7 @@
 // /명령어: 직원 세션이 알려 준 명령 목록을 앱에서 쓸 것만 추리고, 보낸 글이 어떤 명령인지 판정한다
 // main(지시 전달)·PC 화면·휴대폰 자동완성이 같은 함수를 쓴다 (electron 없이 테스트한다)
 import type { Lang } from './i18n/index.ts'
-import { EFFORT_LEVELS, type EffortChoice } from './types.ts'
+import { EFFORT_LEVELS, type AiProvider, type EffortChoice } from './types.ts'
 import { PROVIDER_CAPS } from './providers.ts'
 
 /** 자동완성 한 줄 — 스냅샷 staffCommands[직원 id]로 PC 화면·휴대폰(remote v2)에 같이 간다 */
@@ -105,7 +105,7 @@ export type SlashAction =
  * 보낸 글 판정. commands는 이 직원 세션의 원본 목록(있으면 별칭·기본 명령 여부를 본다).
  * 기본 명령이 같은 이름을 가지면 그쪽이 실행되므로, 커스텀 명령과 이름이 겹쳐도 막는다
  */
-export function slashAction(text: string, raw: RawCommand[] = [], provider: 'claude' | 'codex' = 'claude'): SlashAction {
+export function slashAction(text: string, raw: RawCommand[] = [], provider: AiProvider = 'claude'): SlashAction {
   const parsed = parseSlash(text)
   if (!parsed) return { kind: 'none' }
   const typed = parsed.name

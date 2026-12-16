@@ -17,6 +17,7 @@ import { newStaffApprovalMode, ROLE_PRESETS, type AgentTemplate, type ApprovalMo
 import { PROVIDER_NAME, PROVIDERS, useProviders } from './ProviderCards'
 import { FirstHint } from './FirstHint'
 import { engineReason, isBothReady, ProviderPicker } from './ProviderPicker'
+import { PROVIDER_CAPS } from '@shared/providers'
 import { defaultProvider } from '@shared/engineModel'
 import { shortPath } from './status'
 import { StaffMarketDialog } from './StaffMarketDialog'
@@ -107,8 +108,8 @@ export function HireDialog() {
   const setMarketOpen = useOffice((s) => s.setMarketOpen)
   const providers = useProviders(isOpen)
   const provider = form.provider ?? 'claude'
-  const isCodex = provider === 'codex'
-  const codex = providers.status?.codex
+  const isDynamicModel = PROVIDER_CAPS[provider].modelMode === 'dynamic'
+  const providerModelInfo = providers.status?.[provider]
   // 고른 공급자가 준비 안 됐으면 고용하지 않는다 (상태를 아직 모르면 지금처럼 Claude로 고용)
   const isProviderReady = providers.status ? providers.status[provider].state === 'ready' : provider === 'claude'
   const notReady = PROVIDERS.filter((p) => providers.status && providers.status[p].state !== 'ready')
@@ -184,7 +185,7 @@ export function HireDialog() {
     update({
       role: tpl.name,
       systemPrompt: tpl.prompt,
-      ...(isCodex ? {} : { model: tpl.model }),
+      ...(isDynamicModel ? {} : { model: tpl.model }),
     })
   }
   const handleSubmit = async (e: FormEvent) => {
@@ -466,16 +467,16 @@ export function HireDialog() {
                   <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-2">
                       <Label>{t('hire.model')}</Label>
-                      {isCodex ? (
+                      {isDynamicModel ? (
                         <NativeSelect value={form.model} onChange={(e) => update({ model: e.target.value as ModelChoice })} className="w-48">
                           <option value="default">
-                            {codex?.defaultModel
+                            {providerModelInfo?.defaultModel
                               ? t('hire.model.codexDefault', {
-                                  model: codex.defaultModel,
+                                  model: providerModelInfo.defaultModel,
                                 })
                               : t('hire.model.default')}
                           </option>
-                          {(codex?.models ?? []).map((m) => (
+                          {(providerModelInfo?.models ?? []).map((m) => (
                             <option key={m} value={m}>
                               {m}
                             </option>

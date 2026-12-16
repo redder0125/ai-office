@@ -65,6 +65,14 @@ export function keepPrevOnUnknown(prev: ProviderStatus | null | undefined, next:
   return next.state === 'unknown' && prev ? prev : next
 }
 
+/** Cursor Agent CLI status output is intentionally reduced to a logged-in boolean; account details are not needed. */
+export function classifyCursor(binaryExists: boolean, output: string, exitCode: number | null): ProviderStatus {
+  if (!binaryExists) return blank('missing')
+  if (/login successful|logged in/i.test(output)) return { ...blank('ready'), authMethod: 'Cursor account' }
+  if (/not logged in|run ['"]?agent login/i.test(output)) return blank('loggedOut')
+  return blank(exitCode === 0 ? 'unknown' : 'broken', 'Cursor Agent 상태를 확인하지 못했습니다')
+}
+
 /** Codex app-server를 stdio로 띄워 account/read, model/list를 읽고 바로 끝낸다 */
 export function probeCodex(binary: string, timeoutMs = CODEX_TIMEOUT_MS): Promise<ProviderStatus> {
   if (!fs.existsSync(binary)) return Promise.resolve(blank('missing'))

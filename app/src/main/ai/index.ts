@@ -3,6 +3,7 @@ import { PROVIDERS } from '../../shared/providers.ts'
 import { CodexRuntime } from './codex'
 import { CodexBackend } from './codexBackend'
 import { ClaudeBackend, ClaudeRuntime, claudeModelId } from './claude'
+import { CursorRuntime } from './cursor'
 import { FallbackBackend } from './fallback'
 import { internalProviders, shouldFallback } from './aiSelect'
 import type { AgentRuntime, AiBackend, AskOptions, AskResult, RuntimeEvent } from './types'
@@ -21,6 +22,7 @@ export interface ProviderAdapter {
 export const PROVIDER_ADAPTERS: Record<AiProvider, ProviderAdapter> = {
   claude: { createRuntime: (onEvent) => new ClaudeRuntime(onEvent), backend: new ClaudeBackend(), modelId: (model) => claudeModelId(model) },
   codex: { createRuntime: (onEvent) => new CodexRuntime(onEvent), backend: new CodexBackend(), modelId: (model) => model === 'default' ? undefined : model },
+  cursor: { createRuntime: (onEvent) => new CursorRuntime(onEvent), modelId: (model) => model === 'default' ? undefined : model },
 }
 
 export function createRuntime(provider: AiProvider, onEvent: (e: RuntimeEvent) => void): AgentRuntime {

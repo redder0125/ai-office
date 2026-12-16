@@ -9,7 +9,8 @@ import { claudeBinaryPath } from './ai/claude'
 import { CLAUDE_LOGIN_ARGS, loginClaudeInBrowser } from './ai/claudeLogin'
 import { codexBinaryPath } from './ai/codex'
 import { loginCodex } from './ai/codexLogin'
-import { classifyClaude, isRunFailure, isTimedOut, keepPrevOnUnknown, probeCodex } from './ai/providerStatus'
+import { classifyClaude, classifyCursor, isRunFailure, isTimedOut, keepPrevOnUnknown, probeCodex } from './ai/providerStatus'
+import { cursorAgentCommand } from './ai/cursor'
 import { demoProviders } from './demoLive'
 import { IS_WINDOWS, toolEnv, WHICH } from './platform'
 
@@ -52,8 +53,24 @@ export async function providerStatus(): Promise<ProvidersStatus> {
       return classifyClaude(true, null, e instanceof Error ? e.message : String(e), isRunFailure(e), isTimedOut(e))
     }
   })()
-  const [c, x] = await Promise.all([claude, probeCodex(codexBinaryPath())])
-  lastProviders = { claude: keepPrevOnUnknown(lastProviders?.claude, c), codex: keepPrevOnUnknown(lastProviders?.codex, x) }
+  const cursor = (async () => {
+    const command = cursorAgentCommand()
+    if (!command) return classifyCursor(false, '', null)
+    try {
+      const { stdout, stderr } = await run(command.file, [...command.args, 'status'], { timeout: STATUS_TIMEOUT_MS, windowsHide: true })
+      const status = classifyCursor(true, `${stdout}\n${stderr}`, 0)
+      if (status.state !== 'ready') return status
+      const { stdout: modelOutput } = await run(command.file, [...command.args, 'models'], { timeout: STATUS_TIMEOUT_MS, windowsHide: true })
+      const models = [...modelOutput.matchAll(/^([a-z0-9][a-z0-9._-]*)\s+-\s+/gim)].map((m) => m[1])
+      return { ...status, models, defaultModel: models.find((m) => m === 'auto') ?? models[0] ?? '' }
+    } catch (e) {
+      const x = e as { code?: number; stdout?: string; stderr?: string }
+      if (typeof x.code === 'number' && typeof x.stdout === 'string') return classifyCursor(true, `${x.stdout}\n${x.stderr ?? ''}`, x.code)
+      return classifyCursor(true, '', null)
+    }
+  })()
+  const [c, x, cur] = await Promise.all([claude, probeCodex(codexBinaryPath()), cursor])
+  lastProviders = { claude: keepPrevOnUnknown(lastProviders?.claude, c), codex: keepPrevOnUnknown(lastProviders?.codex, x), cursor: keepPrevOnUnknown(lastProviders?.cursor, cur) }
   return lastProviders
 }
 
@@ -112,7 +129,8 @@ export async function findCodexCli(): Promise<string | null> {
 }
 
 /** 사무실 직원의 대화를 Claude Code(터미널)에서 이어서 연다. 세션은 시작한 폴더 기준으로 저장돼 있어 그 폴더에서 --resume 한다 */
-export async function openResumeInTerminal(cwd: string, sessionId: string, provider: 'claude' | 'codex' = 'claude'): Promise<boolean> {
+export async function openResumeInTerminal(cwd: string, sessionId: string, provider: 'claude' | 'codex' | 'cursor' = 'claude'): Promise<boolean> {
+  if (provider === 'cursor') return false
   const isCodex = provider === 'codex'
   const bin = isCodex ? await findCodexCli() : terminalClaude()
   if (!bin) return false

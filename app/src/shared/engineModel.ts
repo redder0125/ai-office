@@ -16,7 +16,7 @@ export function fitEngineModel(provider: AiProvider | undefined, model: ModelCho
 }
 
 /** 화면·기록에 쓰는 엔진 이름 (번역하지 않는 고유 이름) */
-export const ENGINE_NAME: Record<AiProvider, string> = { claude: 'Claude', codex: 'GPT' }
+export const ENGINE_NAME: Record<AiProvider, string> = { claude: 'Claude', codex: 'GPT', cursor: 'Cursor' }
 
 /** 지급된 연결 도구 중 그 엔진에서 못 쓰는 것: Codex 설정의 도구는 GPT만, claude.ai 커넥터는 GPT에서 못 붙인다 (카탈로그에 없는 이름은 판단하지 않는다) */
 export function engineUnsupportedMcp(catalog: EquipmentCatalog, equipped: string[], provider: AiProvider): string[] {
