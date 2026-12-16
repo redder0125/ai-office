@@ -1,6 +1,7 @@
 // 상단 바 플랜 사용률 칩 — 어느 엔진(Claude·GPT) 값을 보여 줄지 고른다
 
 import { PLAN_WINDOW_LABEL, type AiProvider, type PlanUsage } from './types.ts'
+import { PROVIDERS } from './providers.ts'
 
 const ORDER = Object.keys(PLAN_WINDOW_LABEL)
 /** 칩에는 기본 한도만 — 무료 ChatGPT 플랜은 30일 하나뿐이라 함께 둔다 */
@@ -16,7 +17,7 @@ export interface ChipEngine {
  * 쓰는 엔진의 값이 아직 없으면(직원 없음·막 바꾼 직후) 값이 있는 엔진을 그대로 보여 준다
  */
 export function chipEngines(usage: Record<AiProvider, PlanUsage[]>, usedProviders: ReadonlySet<AiProvider>): ChipEngine[] {
-  const withData = (['claude', 'codex'] as const)
+  const withData = PROVIDERS
     .map((provider) => ({
       provider,
       usage: usage[provider].filter((u) => CHIP_TYPES.has(u.type) && u.percent !== null).sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type)),

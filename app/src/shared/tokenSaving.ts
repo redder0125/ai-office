@@ -3,6 +3,7 @@
  * 이유는 직원의 실제 설정 값(Fable·Opus 모델, 대화 기억 최대·길게)으로만 고른다. 기존 직원은 대표가 [아끼기]를 눌러야만 바뀐다
  */
 import type { AiProvider, ClaudeModel, MemoryLength, ModelChoice, PayslipRow, Staff } from './types.ts'
+import { PROVIDER_CAPS } from './providers.ts'
 
 export const SAVER_TOP = 3
 
@@ -29,7 +30,7 @@ const MODEL_STEP_DOWN: Partial<Record<ClaudeModel, { reason: SaverReason; to: Cl
 
 /** 이 직원이 아낄 방법 하나 — 모델이 먼저. 'default' 모델(무엇인지 모름)·Codex는 모델을 건드리지 않는다 */
 export function saverFor(s: SaverStaff): Pick<Saver, 'reason' | 'action'> | null {
-  const lower = s.provider !== 'codex' ? MODEL_STEP_DOWN[s.model as ClaudeModel] : undefined
+  const lower = PROVIDER_CAPS[s.provider].modelMode === 'alias' ? MODEL_STEP_DOWN[s.model as ClaudeModel] : undefined
   if (lower) return { reason: lower.reason, action: { kind: 'model', from: s.model, to: lower.to } }
   if (s.memory === 'full' || s.memory === 'long') return { reason: s.memory === 'full' ? 'memoryFull' : 'memoryLong', action: { kind: 'memory', from: s.memory, to: 'normal' } }
   return null
@@ -52,5 +53,5 @@ export function pickSavers(rows: readonly PayslipRow[], staff: readonly SaverSta
 /** 토큰 절약 모드의 새 직원 기본값 — 켜면 Haiku + 기억 짧게 (Codex는 모델 목록이 달라 기억만). 끄면 없음 */
 export function hireDefaults(isSaverOn: boolean | undefined, provider: AiProvider): { model?: ModelChoice; memory?: MemoryLength } {
   if (!isSaverOn) return {}
-  return provider === 'codex' ? { memory: 'short' } : { model: 'haiku', memory: 'short' }
+  return PROVIDER_CAPS[provider].modelMode === 'dynamic' ? { memory: 'short' } : { model: 'haiku', memory: 'short' }
 }

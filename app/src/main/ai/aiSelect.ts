@@ -1,4 +1,5 @@
 import type { AiProvider, InternalAi, ProvidersStatus } from '../../shared/types'
+import { PROVIDERS, PROVIDER_CAPS } from '../../shared/providers.ts'
 import type { AiTier } from './types.ts'
 
 // 앱 내부 AI(비서·요약·askOnce)가 쓸 공급자 고르기·Codex 모델 매핑. 프로세스 없이 테스트할 수 있게 순수 함수로 둔다.
@@ -6,13 +7,14 @@ import type { AiTier } from './types.ts'
 /** 앱 내부 AI가 시도할 공급자 순서. 감지 결과를 모르면(null) 지금까지처럼 Claude 하나.
  * 설정이 가리키는 쪽이 ready면 그쪽이 먼저, 다른 쪽이 ready면 폴백으로 뒤에 붙는다. 설정한 쪽이 안 되면 ready인 쪽만 */
 export function internalProviders(setting: InternalAi, status: ProvidersStatus | null): AiProvider[] {
-  if (!status) return ['claude']
+  const eligible = PROVIDERS.filter((p) => PROVIDER_CAPS[p].supportsInternalAi)
+  if (!status) return eligible.includes('claude') ? ['claude'] : eligible
   // Claude를 확인 못 했으면(시간 초과) 감지 전처럼 후보로 둔다 — 응답이 늦었다고 내부 AI에서 빠지면 안 된다
-  const ready = (['claude', 'codex'] as const).filter((p) => status[p].state === 'ready' || (p === 'claude' && status[p].state === 'unknown'))
-  if (!ready.length) return ['claude']
+  const ready = eligible.filter((p) => status[p].state === 'ready' || (p === 'claude' && status[p].state === 'unknown'))
+  if (!ready.length) return eligible.includes('claude') ? ['claude'] : eligible
   // auto는 Claude 우선 (기존 사용자 동작 유지)
-  const first: AiProvider = setting === 'codex' ? 'codex' : 'claude'
-  return ready.length === 2 ? [first, first === 'claude' ? 'codex' : 'claude'] : ready
+  const first: AiProvider = setting === 'codex' && PROVIDER_CAPS.codex.supportsInternalAi ? 'codex' : 'claude'
+  return ready.includes(first) ? [first, ...ready.filter((p) => p !== first)] : ready
 }
 
 const LIGHT_HINT = /luna|mini|nano|spark|lite/i

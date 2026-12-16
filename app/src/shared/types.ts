@@ -29,7 +29,7 @@ export type StaffStatus = 'idle' | 'working' | 'waiting' | 'offline' | 'error' |
 export type ChatSendMode = 'wait' | 'now'
 export type ChatReservationAction = 'send' | 'cancel' | 'skip' | 'pause' | 'resume'
 /** 직원·내부 AI를 돌리는 공급자 (고용 후 변경 불가) */
-export type AiProvider = 'claude' | 'codex'
+export type AiProvider = (typeof import('./providers.ts').PROVIDERS)[number]
 /** 앱 내부 AI(비서·요약)가 쓸 공급자 — auto는 쓸 수 있는 쪽 (둘 다면 Claude) */
 export type InternalAi = 'auto' | 'claude' | 'codex'
 /** Claude 모델 별칭 */

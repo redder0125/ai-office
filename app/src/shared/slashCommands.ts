@@ -2,6 +2,7 @@
 // main(지시 전달)·PC 화면·휴대폰 자동완성이 같은 함수를 쓴다 (electron 없이 테스트한다)
 import type { Lang } from './i18n/index.ts'
 import { EFFORT_LEVELS, type EffortChoice } from './types.ts'
+import { PROVIDER_CAPS } from './providers.ts'
 
 /** 자동완성 한 줄 — 스냅샷 staffCommands[직원 id]로 PC 화면·휴대폰(remote v2)에 같이 간다 */
 export interface StaffCommand {
@@ -113,6 +114,8 @@ export function slashAction(text: string, raw: RawCommand[] = [], provider: 'cla
   if (CLEAR_ALIASES.has(name) && (builtin || name === 'clear')) return { kind: 'clear' }
   if (SETTING_COMMANDS.has(name)) {
     // Codex 직원은 생각 깊이·빠른 모드만 — 모델은 앱이 따로 관리하므로 안내만. 목록 수신 전(raw 없음)에도 같게
+    if (PROVIDER_CAPS[provider].modelMode === 'dynamic' && name === 'model') return { kind: 'blocked', name: typed }
+    if (!PROVIDER_CAPS[provider].supportsEffort) return { kind: 'blocked', name: typed }
     if (provider === 'codex') return ENGINE_TUNING_COMMANDS.has(name) ? { kind: 'setting', name: name as 'effort' | 'fast', args: parsed.args } : { kind: 'blocked', name: typed }
     if (builtin || !raw.length) return { kind: 'setting', name: name as 'model' | 'effort' | 'fast' | 'advisor', args: parsed.args }
   }

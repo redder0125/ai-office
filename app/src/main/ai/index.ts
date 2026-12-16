@@ -1,4 +1,5 @@
 import type { AiProvider, InternalAi, ProvidersStatus } from '../../shared/types'
+import { PROVIDERS } from '../../shared/providers.ts'
 import { CodexRuntime } from './codex'
 import { CodexBackend } from './codexBackend'
 import { ClaudeBackend, ClaudeRuntime, claudeModelId } from './claude'
@@ -9,16 +10,28 @@ import type { AgentRuntime, AiBackend, AskOptions, AskResult, RuntimeEvent } fro
 export type * from './types'
 
 /** 직원의 공급자에 맞는 세션을 만든다  */
+export interface ProviderAdapter {
+  createRuntime(onEvent: (e: RuntimeEvent) => void): AgentRuntime
+  /** 비서·요약 등 앱 내부 AI를 지원하는 공급자만 제공한다. */
+  backend?: AiBackend
+  modelId(model: Parameters<typeof claudeModelId>[0]): string | undefined
+}
+
+/** 직원 런타임과 내부 AI 구현을 공급자별 어댑터로 묶는다. */
+export const PROVIDER_ADAPTERS: Record<AiProvider, ProviderAdapter> = {
+  claude: { createRuntime: (onEvent) => new ClaudeRuntime(onEvent), backend: new ClaudeBackend(), modelId: (model) => claudeModelId(model) },
+  codex: { createRuntime: (onEvent) => new CodexRuntime(onEvent), backend: new CodexBackend(), modelId: (model) => model === 'default' ? undefined : model },
+}
+
 export function createRuntime(provider: AiProvider, onEvent: (e: RuntimeEvent) => void): AgentRuntime {
-  if (provider === 'claude') return new ClaudeRuntime(onEvent)
-  if (provider === 'codex') return new CodexRuntime(onEvent)
-  throw new Error(`지원하지 않는 공급자: ${provider}`)
+  const adapter = PROVIDER_ADAPTERS[provider]
+  if (!adapter) throw new Error(`지원하지 않는 공급자: ${provider}`)
+  return adapter.createRuntime(onEvent)
 }
 
 /** 공급자 모델 id (undefined = 공급자 기본) */
 export function modelIdFor(provider: AiProvider, model: Parameters<typeof claudeModelId>[0]) {
-  if (provider === 'claude') return claudeModelId(model)
-  return model === 'default' ? undefined : model
+  return PROVIDER_ADAPTERS[provider].modelId(model)
 }
 
 // 앱 내부 AI의 공급자 선택: 설정(internalAi)과 마지막 감지 결과를 main이 넘겨 준다. 넘기지 않으면 Claude 하나 (기존 동작)
@@ -27,9 +40,17 @@ export function configureAi(c: typeof config) {
   config = c
 }
 
-const backends: Record<AiProvider, AiBackend> = { claude: new ClaudeBackend(), codex: new CodexBackend() }
+const backends = Object.fromEntries(PROVIDERS.flatMap((provider) => {
+  const providerBackend = PROVIDER_ADAPTERS[provider].backend
+  return providerBackend ? [[provider, providerBackend]] : []
+})) as Partial<Record<AiProvider, AiBackend>>
 
-const backend = new FallbackBackend(() => internalProviders(config.setting(), config.status()), (p) => backends[p])
+const internalOrder = () => internalProviders(config.setting(), config.status()).filter((p) => backends[p])
+const backend = new FallbackBackend(internalOrder, (p) => {
+  const providerBackend = backends[p]
+  if (!providerBackend) throw new Error(`내부 AI를 지원하지 않는 공급자: ${p}`)
+  return providerBackend
+})
 export function aiBackend(): AiBackend {
   return backend
 }
@@ -44,7 +65,9 @@ export async function askAsProvider(provider: AiProvider, model: Parameters<type
   if (ready) {
     try {
       const own = provider === 'claude' ? { ...opts, model } : { ...opts, model: undefined, modelId: modelIdFor(provider, model) }
-      const r = await backends[provider].ask(own)
+      const providerBackend = backends[provider]
+      if (!providerBackend) throw new Error(`내부 AI를 지원하지 않는 공급자: ${provider}`)
+      const r = await providerBackend.ask(own)
       return { ...r, provider, usedFallback: false }
     } catch (e) {
       if (!shouldFallback(e, opts.abortController?.signal.aborted ?? false)) throw e

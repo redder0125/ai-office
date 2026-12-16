@@ -11,6 +11,7 @@ import { PcOnlyState } from '@/components/pc-only-state'
 import { IS_REMOTE_SCREEN } from '@/shell'
 import { SwitchTrack } from '@/components/ui/switch'
 import { HelperIcon } from '@/components/helper-badge'
+import { PROVIDER_CAPS } from '@shared/providers'
 
 const LEVEL_LABEL: Record<PolicyLevel, TKey> = { block: 'policy.level.block', ask: 'policy.level.ask', auto: 'policy.level.auto' }
 
@@ -127,6 +128,7 @@ function HelpersCard({ isOn, onChange }: { isOn: boolean; onChange: (isOn: boole
 
 /** 장비 지급: 일마다 카드 한 장(파일·인터넷·프로그램·브라우저·연결된 서비스·화면 찍기·매뉴얼). 바꾸면 다음 지시부터 새 장비로 일한다 */
 export function EquipmentTab({ staff }: { staff: Staff }) {
+  const caps = PROVIDER_CAPS[staff.provider]
   const [catalog, setCatalog] = useState<EquipmentCatalog | null>(null)
   const [eq, setEq] = useState<Equipment>(staff.equipment)
   const isDirty = JSON.stringify(eq) !== JSON.stringify(staff.equipment)
@@ -250,7 +252,7 @@ export function EquipmentTab({ staff }: { staff: Staff }) {
         )}
 
         {/* 도우미(서브에이전트)는 Claude 직원만 — GPT 엔진에는 없다 */}
-        {staff.provider === 'claude' && <HelpersCard isOn={eq.helpers === true} onChange={(isOn) => setEq((x) => ({ ...x, helpers: isOn }))} />}
+        {caps.supportsHelpers && <HelpersCard isOn={eq.helpers === true} onChange={(isOn) => setEq((x) => ({ ...x, helpers: isOn }))} />}
 
         {details.length > 0 && (
           <details className="text-muted-foreground text-[11px]">

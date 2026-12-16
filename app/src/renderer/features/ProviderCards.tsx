@@ -7,10 +7,11 @@ import { t, type TKey } from '@shared/i18n'
 import { isProviderStale, providerCardAction } from '@/lib/providerRecheck'
 import { createLatestRequest } from '@/lib/latestRequest'
 import { useOffice } from '@/store'
+import { PROVIDERS as PROVIDER_LIST, PROVIDER_CAPS } from '@shared/providers'
 
 // 공급자(Claude·Codex) 설치·로그인 상태 카드 — 설정 화면과 첫 실행 온보딩 로그인 단계가 함께 쓴다
 
-export const PROVIDERS: AiProvider[] = ['claude', 'codex']
+export const PROVIDERS: AiProvider[] = [...PROVIDER_LIST]
 /** 설정 화면 'AI 공급자' 칸 — 안내 띠가 여기로 스크롤한다 */
 export const PROVIDER_SECTION_ID = 'settings-providers'
 export const PROVIDER_NAME: Record<AiProvider, string> = { claude: 'Claude', codex: 'Codex' }
@@ -151,6 +152,7 @@ export function RecheckButton({ isChecking, onCheck }: { isChecking: boolean; on
 /** 앱 내부 AI(비서·요약 등) 공급자 고르기 — 준비 안 된 쪽은 못 누른다 ('auto'는 Claude로 보인다. main도 Claude 우선) */
 function InternalAiPicker({ status }: { status: ProvidersStatus | null }) {
   const internalAi = useOffice((s) => s.settings.internalAi)
+  const eligible = PROVIDERS.filter((p) => PROVIDER_CAPS[p].supportsInternalAi)
   const selected: AiProvider = internalAi === 'codex' ? 'codex' : 'claude'
   // main(aiSelect)과 같은 기준: Claude는 '확인 못 함'도 쓸 수 있는 것으로 본다
   const isUsable = (p: AiProvider) => (status ? status[p].state === 'ready' || (p === 'claude' && status[p].state === 'unknown') : p === 'claude')
@@ -158,7 +160,7 @@ function InternalAiPicker({ status }: { status: ProvidersStatus | null }) {
     <div className="flex flex-col gap-1.5 border-t pt-3">
       <span className="text-sm font-medium">{t('provider.internalAi.title')}</span>
       <div className="flex gap-2" role="radiogroup" aria-label={t('provider.internalAi.title')}>
-        {PROVIDERS.map((p) => (
+        {eligible.map((p) => (
           <Button
             key={p}
             size="sm"

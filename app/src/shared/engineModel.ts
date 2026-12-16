@@ -1,7 +1,8 @@
 import type { AiProvider, EquipmentCatalog, McpSourceKind, ModelChoice, ProvidersStatus } from './types'
+import { PROVIDER_CAPS, PROVIDERS } from './providers.ts'
 
 /** 엔진을 정하지 않았을 때 쓸 공급자: Claude가 준비됐으면 Claude, 아니면 준비된 Codex (모르면 Claude) */
-export const defaultProvider = (s: ProvidersStatus | null | undefined): AiProvider => (s && s.claude.state !== 'ready' && s.codex.state === 'ready' ? 'codex' : 'claude')
+export const defaultProvider = (s: ProvidersStatus | null | undefined): AiProvider => PROVIDERS.find((p) => s?.[p].state === 'ready') ?? 'claude'
 
 const CLAUDE_MODELS = new Set(['default', 'fable', 'opus', 'sonnet', 'haiku'])
 const looksGpt = (m: string, codexModels: string[]) => codexModels.includes(m) || /^(gpt|o\d|codex)/i.test(m)
@@ -20,8 +21,8 @@ export const ENGINE_NAME: Record<AiProvider, string> = { claude: 'Claude', codex
 /** 지급된 연결 도구 중 그 엔진에서 못 쓰는 것: Codex 설정의 도구는 GPT만, claude.ai 커넥터는 GPT에서 못 붙인다 (카탈로그에 없는 이름은 판단하지 않는다) */
 export function engineUnsupportedMcp(catalog: EquipmentCatalog, equipped: string[], provider: AiProvider): string[] {
   const kind = new Map(catalog.mcpServers.map((m) => [m.name, m.sourceKind]))
-  const blocked: McpSourceKind = provider === 'codex' ? 'claudeai' : 'codex'
-  return equipped.filter((name) => kind.get(name) === blocked)
+  const blocked = PROVIDER_CAPS[provider].blockedMcpSources
+  return equipped.filter((name) => blocked.some((source) => source === kind.get(name)))
 }
 
 /** 이미 저장된 직원의 모델이 엔진에 안 맞는지 */

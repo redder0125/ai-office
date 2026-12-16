@@ -4,6 +4,9 @@ node_modules/
 .env
 .env.*
 
+AGENTS.md
+MEMO.md
+
 # 앱 빌드 결과 (설치 파일은 GitHub Releases에 올림)
 app/out/
 app/.vite/
