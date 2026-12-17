@@ -322,7 +322,7 @@ export const SECRETARY_SIGNATURES: Partial<Record<OfficeMethod, string>> = {
   interrupt: '(staffId, text?)',
   setRefDocs: '({ kind: "staff"|"team"|"lab", id }, docs: string[])',
   setEquipment: '(staffId, { mcpServers: string[], skills: string[]|"all", allowedTools: string[], disallowedTools: string[], monthlyBudgetUsd: number }) — 전체 객체를 넘긴다: staff_detail의 지금 값에서 바꿀 칸만 고치고 allowedTools·disallowedTools는 그대로',
-  changeEngine: '(staffId, provider: "claude"|"codex"|"cursor"|"antigravity") — 쉬는 직원만. 모델은 새 엔진 기본값, 대화(세션)는 새로 시작',
+  changeEngine: '(staffId, provider: "claude"|"codex"|"cursor"|"antigravity"|"lmstudio") — 쉬는 직원만. 모델은 새 엔진 기본값, 대화(세션)는 새로 시작',
   fire: '(staffId)',
   decide: '(approvalId, allow: boolean)',
   answerQuestion: '(approvalId, answers: { 질문 문장: 답 })',

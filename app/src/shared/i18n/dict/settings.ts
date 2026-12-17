@@ -60,6 +60,8 @@ export default {
     ja: '状態を確認できませんでした。もう一度お試しください。',
     zh: '无法确认状态。请重试。',
   },
+  'provider.lmstudio.missing': { ko: 'LM Studio Local Server(기본 주소: http://127.0.0.1:1234)를 켜고 모델을 하나 다운로드해 주세요. 모델은 직원이 처음 일할 때 자동으로 불러옵니다.', en: 'Start LM Studio Local Server (default: http://127.0.0.1:1234) and download a model. It will load automatically when the employee first works.', ja: 'LM Studio Local Server（既定: http://127.0.0.1:1234）を起動し、モデルをダウンロードしてください。モデルはスタッフが初めて働くときに自動で読み込まれます。', zh: '请启动 LM Studio Local Server（默认地址：http://127.0.0.1:1234）并下载一个模型。员工首次工作时会自动加载模型。' },
+  'provider.lmstudio.ready': { ko: '다운로드된 모델은 직원이 처음 일할 때 불러오고, 대화는 LM Studio 서버에 저장돼요.', en: 'Downloaded models load when an employee first works, and chats are stored by the LM Studio server.', ja: 'ダウンロード済みモデルはスタッフが初めて働くときに読み込まれ、会話はLM Studioサーバーに保存されます。', zh: '已下载的模型会在员工首次工作时加载，对话由 LM Studio 服务器保存。' },
   'provider.claude.missing': {
     ko: '앱에 들어 있는 Claude 프로그램을 찾지 못했어요. 앱을 다시 설치해 주세요.',
     en: 'Couldn\'t find the Claude program bundled with the app. Please reinstall the app.',

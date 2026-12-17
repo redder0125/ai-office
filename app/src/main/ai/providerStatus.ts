@@ -81,6 +81,20 @@ export function classifyAntigravity(binaryExists: boolean, exitCode: number | nu
   return blank('unknown', 'Antigravity authentication status could not be checked')
 }
 
+/** Probe LM Studio's local server and list available LLMs without loading them. */
+export async function probeLmStudio(baseUrl = 'http://127.0.0.1:1234'): Promise<ProviderStatus> {
+  try {
+    const response = await fetch(`${baseUrl.replace(/\/$/, '')}/api/v1/models`, { signal: AbortSignal.timeout(2500) })
+    if (!response.ok) return blank('missing', `LM Studio returned HTTP ${response.status}`)
+    const body = await response.json() as { models?: { key?: string; type?: string; display_name?: string }[] }
+    const models = (body.models ?? []).filter((m) => !m.type || m.type === 'llm').map((m) => m.key).filter((id): id is string => Boolean(id))
+    if (!models.length) return blank('missing', 'LM Studio is running, but no downloaded LLM models were found')
+    return { ...blank('ready'), authMethod: 'Local server', models, defaultModel: models[0] ?? '' }
+  } catch {
+    return blank('missing', 'LM Studio server is not reachable at http://127.0.0.1:1234')
+  }
+}
+
 /** Codex app-server를 stdio로 띄워 account/read, model/list를 읽고 바로 끝낸다 */
 export function probeCodex(binary: string, timeoutMs = CODEX_TIMEOUT_MS): Promise<ProviderStatus> {
   if (!fs.existsSync(binary)) return Promise.resolve(blank('missing'))

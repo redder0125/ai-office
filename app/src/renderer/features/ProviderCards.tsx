@@ -21,7 +21,7 @@ const STATE_KEY: Record<ProviderStatus['state'], TKey> = { missing: 'provider.st
 const DESC_KEY = Object.fromEntries(PROVIDERS.map((provider) => [provider, Object.fromEntries(
   (['missing', 'broken', 'loggedOut', 'ready', 'unknown'] as const).map((state) => [
     state,
-    provider === 'claude' || provider === 'codex' ? `provider.${provider}.${state}` : `provider.generic.${state}`,
+    provider === 'claude' || provider === 'codex' || (provider === 'lmstudio' && (state === 'missing' || state === 'ready')) ? `provider.${provider}.${state}` : `provider.generic.${state}`,
   ]),
 )])) as Record<AiProvider, Record<ProviderStatus['state'], TKey>>
 
