@@ -18,7 +18,7 @@ export function fitEngineModel(provider: AiProvider | undefined, model: ModelCho
 }
 
 /** 화면·기록에 쓰는 엔진 이름 (번역하지 않는 고유 이름) */
-export const ENGINE_NAME: Record<AiProvider, string> = { claude: 'Claude', codex: 'GPT', cursor: 'Cursor', antigravity: 'Antigravity', lmstudio: 'LM Studio' }
+export const ENGINE_NAME: Record<AiProvider, string> = { claude: 'Claude', codex: 'GPT', cursor: 'Cursor', antigravity: 'Antigravity', local: '로컬 AI' }
 
 /** 지급된 연결 도구 중 그 엔진에서 못 쓰는 것: Codex 설정의 도구는 GPT만, claude.ai 커넥터는 GPT에서 못 붙인다 (카탈로그에 없는 이름은 판단하지 않는다) */
 export function engineUnsupportedMcp(catalog: EquipmentCatalog, equipped: string[], provider: AiProvider): string[] {
@@ -39,9 +39,9 @@ export function engineGuide(status: ProvidersStatus | null | undefined): string 
   return `
 
 엔진(고용)
-- 직원 엔진은 Claude(provider "claude"), GPT(provider "codex"), Cursor(provider "cursor"), Antigravity(provider "antigravity"), LM Studio(provider "lmstudio")입니다. 직원 목록에 직원마다 엔진이 나옵니다.
+- 직원 엔진은 Claude(provider "claude"), GPT(provider "codex"), Cursor(provider "cursor"), Antigravity(provider "antigravity"), 로컬 AI(provider "local")입니다. 직원 목록에 직원마다 엔진이 나옵니다.
 - hire의 provider는 대표가 특정 엔진을 말했을 때 그 값을 쓰고, 말하지 않았으면 생략합니다(앱이 연결된 엔진으로 정합니다).
-- provider "claude"면 model은 "default"|"fable"|"opus"|"sonnet"|"haiku" 중에서 고릅니다. provider "codex"의 모델: ${models('codex')}. provider "cursor"의 모델: ${models('cursor')}. provider "antigravity"의 모델: ${models('antigravity')}. provider "lmstudio"의 모델: ${models('lmstudio')}. 모델을 말하지 않았으면 "default"로 둡니다.
+- provider "claude"면 model은 "default"|"fable"|"opus"|"sonnet"|"haiku" 중에서 고릅니다. provider "codex"의 모델: ${models('codex')}. provider "cursor"의 모델: ${models('cursor')}. provider "antigravity"의 모델: ${models('antigravity')}. provider "local"의 모델: ${models('local')}. 모델을 말하지 않았으면 "default"로 둡니다.
 - updateStaff의 model도 그 직원의 엔진에 맞는 모델이어야 합니다.`
 }
 

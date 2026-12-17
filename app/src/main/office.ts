@@ -1108,7 +1108,7 @@ export class Office extends EventEmitter<{
 
   /** 새 빠른 대화: 임시 직원을 만든다 (책상·인원·수당 제외). 폴더를 안 고르면 홈 폴더. 결재 방식은 시작 창에서 고른 값(기본 매번 묻기) */
   startQuickChat(input: QuickChatInput): Staff {
-    const provider: AiProvider = input.provider === 'codex' || input.provider === 'cursor' || input.provider === 'antigravity' || input.provider === 'lmstudio' ? input.provider : 'claude'
+    const provider: AiProvider = input.provider === 'codex' || input.provider === 'cursor' || input.provider === 'antigravity' || input.provider === 'local' ? input.provider : 'claude'
     return this.hire(
       {
         name: t('quick.staffName'),
@@ -1212,7 +1212,7 @@ export class Office extends EventEmitter<{
     // 빠른 대화의 엔진 바꾸기는 2차 (맥락 인수인계 필요)
     if (!s || !countsAsStaff(s)) return { error: t('engineChange.error.notHired') }
     // 비서 카드의 엔진 칸은 글로 고칠 수 있어 엉뚱한 값이 올 수 있다
-    if (provider !== 'claude' && provider !== 'codex' && provider !== 'cursor' && provider !== 'antigravity' && provider !== 'lmstudio') return { error: t('engineChange.error.notReady', { engine: String(provider) }) }
+    if (provider !== 'claude' && provider !== 'codex' && provider !== 'cursor' && provider !== 'antigravity' && provider !== 'local') return { error: t('engineChange.error.notReady', { engine: String(provider) }) }
     if (s.provider === provider) return { error: '' }
     // 상태를 묻는 사이 일을 받았을 수 있어 두 번 본다
     const isBusy = () => s.status === 'working' || s.status === 'waiting' || s.status === 'netWait'

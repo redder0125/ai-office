@@ -901,6 +901,8 @@ export interface QuickChatStats {
 }
 
 export interface Settings {
+  /** Local OpenAI-compatible inference endpoint. */
+  localAi: { kind: 'lmstudio' | 'ollama' | 'custom'; baseUrl: string }
   /** 월 비용 예산 — 토큰 예산과 함께 보조 지표로 남긴다 */
   monthlyBudgetUsd: number
   tokenBudget: TokenBudget
@@ -1516,6 +1518,7 @@ export const HOOK_PORT = 47823
 export const AUTO_APPROVE_OFF: AutoApproveState = { config: { mode: 'off' }, isActive: false, endsAt: null, startsAt: null, counts: { edit: 0, command: 0, other: 0, answered: 0, waited: 0 } }
 
 export const DEFAULT_SETTINGS: Settings = {
+  localAi: { kind: 'lmstudio', baseUrl: 'http://127.0.0.1:1234/v1' },
   monthlyBudgetUsd: 50,
   tokenBudget: { day: 0, week: 0, month: 0 },
   theme: 'wood',
@@ -1548,7 +1551,7 @@ export const DEFAULT_SETTINGS: Settings = {
 
 /** 저장된(또는 옛 버전) 설정의 빈 칸을 기본값으로 채운다 — 토큰 예산이 없던 설정은 USD 예산은 두고 토큰 한도를 "제한 없음"으로 */
 export function withSettingsDefaults(saved: Partial<Settings>): Settings {
-  return { ...DEFAULT_SETTINGS, ...saved, ...sanitizeUi(saved), seenHints: initialSeenHints(saved), tokenBudget: { ...DEFAULT_SETTINGS.tokenBudget, ...saved.tokenBudget }, demoDay: { ...DEFAULT_SETTINGS.demoDay, ...saved.demoDay } }
+  return { ...DEFAULT_SETTINGS, ...saved, ...sanitizeUi(saved), localAi: { ...DEFAULT_SETTINGS.localAi, ...saved.localAi }, seenHints: initialSeenHints(saved), tokenBudget: { ...DEFAULT_SETTINGS.tokenBudget, ...saved.tokenBudget }, demoDay: { ...DEFAULT_SETTINGS.demoDay, ...saved.demoDay } }
 }
 
 /** 토큰 수 짧게 (999,950 이상은 반올림하면 1000.0K가 되므로 M으로 올린다) */

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { LmStudioRuntime } from '../src/main/ai/lmstudio.ts'
+import { LocalAiRuntime } from '../src/main/ai/localAi.ts'
+import type { LocalAiConnection } from '../src/shared/localAi.ts'
 import type { RuntimeEvent, RuntimeStartOpts } from '../src/main/ai/types.ts'
 
 const startOpts = (resumeId: string | null): RuntimeStartOpts => ({
@@ -24,8 +25,11 @@ test('LM Studio: native API chat stores a response id and resumes it on the next
     })
   }) as typeof fetch
 
+  const connection: LocalAiConnection = { kind: 'lmstudio', baseUrl: 'http://127.0.0.1:1234/v1' }
   const sendAndWait = (events: RuntimeEvent[], resumeId: string | null, text: string) => new Promise<void>((resolve) => {
-    const active = new LmStudioRuntime((event) => { events.push(event); if (event.type === 'result') resolve() })
+    const active = new LocalAiRuntime((event) => { events.push(event); if (event.type === 'result') resolve() }, {
+      getConnection: () => connection, loadMessages: () => [], saveMessages: () => {},
+    })
     // HiredStaff sends first and opens the runtime immediately afterward.
     active.send(text, [])
     active.start(startOpts(resumeId))
@@ -37,14 +41,48 @@ test('LM Studio: native API chat stores a response id and resumes it on the next
     assert.equal(requests[0].url, 'http://127.0.0.1:1234/api/v1/chat')
     assert.equal(requests[0].body.store, true)
     assert.equal(requests[0].body.system_prompt, 'You are a local test employee.')
-    assert.ok(firstEvents.some((event) => event.type === 'init' && event.sessionId === 'resp_saved_1'))
+    const savedSession = firstEvents.find((event) => event.type === 'init' && event.sessionId.includes('resp_saved_1'))
+    assert.ok(savedSession && savedSession.type === 'init')
 
     const secondEvents: RuntimeEvent[] = []
-    await sendAndWait(secondEvents, 'resp_saved_1', 'continue')
+    await sendAndWait(secondEvents, savedSession.sessionId, 'continue')
     assert.equal(requests[1].body.previous_response_id, 'resp_saved_1')
     assert.equal('system_prompt' in requests[1].body, false)
-    assert.ok(secondEvents.some((event) => event.type === 'init' && event.sessionId === 'resp_saved_2'))
+    assert.ok(secondEvents.some((event) => event.type === 'init' && event.sessionId.includes('resp_saved_2')))
     assert.equal(secondEvents.some((event) => event.type === 'text' && event.text === 'Resumed reply'), true)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('Ollama: OpenAI-compatible chat persists history under a server-specific session', async () => {
+  const originalFetch = globalThis.fetch
+  const requests: { url: string; body: Record<string, unknown> }[] = []
+  let saved: { role: string; content: string }[] = []
+  const connection: LocalAiConnection = { kind: 'ollama', baseUrl: 'http://127.0.0.1:11434/v1' }
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    requests.push({ url: String(input), body: JSON.parse(String(init?.body)) as Record<string, unknown> })
+    return response({ choices: [{ message: { content: `reply-${requests.length}` } }], usage: { prompt_tokens: 5, completion_tokens: 2 } })
+  }) as typeof fetch
+
+  const sendAndWait = (resumeId: string | null, prompt: string) => new Promise<{ events: RuntimeEvent[]; sessionId: string }>((resolve) => {
+    const events: RuntimeEvent[] = []
+    const active = new LocalAiRuntime((event) => {
+      events.push(event)
+      if (event.type === 'result') resolve({ events, sessionId: events.find((e) => e.type === 'init')?.sessionId ?? '' })
+    }, { getConnection: () => connection, loadMessages: () => saved, saveMessages: (_id, messages) => { saved = messages } })
+    active.setModel('llama3.2')
+    active.start(startOpts(resumeId))
+    active.send(prompt, [])
+  })
+  try {
+    const first = await sendAndWait(null, 'first')
+    assert.equal(requests[0].url, 'http://127.0.0.1:11434/v1/chat/completions')
+    assert.ok(first.sessionId.startsWith('local:chat:'))
+    assert.equal(saved.length, 2)
+    const second = await sendAndWait(first.sessionId, 'continue')
+    assert.equal((requests[1].body.messages as { role: string }[]).length, 4)
+    assert.equal(second.sessionId, first.sessionId)
   } finally {
     globalThis.fetch = originalFetch
   }

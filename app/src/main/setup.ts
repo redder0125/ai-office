@@ -9,7 +9,8 @@ import { claudeBinaryPath } from './ai/claude'
 import { CLAUDE_LOGIN_ARGS, loginClaudeInBrowser } from './ai/claudeLogin'
 import { codexBinaryPath } from './ai/codex'
 import { loginCodex } from './ai/codexLogin'
-import { classifyAntigravity, classifyClaude, classifyCursor, isRunFailure, isTimedOut, keepPrevOnUnknown, probeCodex, probeLmStudio } from './ai/providerStatus'
+import { classifyAntigravity, classifyClaude, classifyCursor, isRunFailure, isTimedOut, keepPrevOnUnknown, probeCodex, probeLocalAi } from './ai/providerStatus'
+import { loadSettings } from './db'
 import { cursorAgentCommand } from './ai/cursor'
 import { antigravityCommand } from './ai/antigravity'
 import { demoProviders } from './demoLive'
@@ -88,8 +89,8 @@ export async function providerStatus(): Promise<ProvidersStatus> {
       return classifyAntigravity(true, null)
     }
   })()
-  const [c, x, cur, ag, lmstudio] = await Promise.all([claude, probeCodex(codexBinaryPath()), cursor, antigravity, probeLmStudio()])
-  lastProviders = { claude: keepPrevOnUnknown(lastProviders?.claude, c), codex: keepPrevOnUnknown(lastProviders?.codex, x), cursor: keepPrevOnUnknown(lastProviders?.cursor, cur), antigravity: keepPrevOnUnknown(lastProviders?.antigravity, ag), lmstudio }
+  const [c, x, cur, ag, local] = await Promise.all([claude, probeCodex(codexBinaryPath()), cursor, antigravity, probeLocalAi(loadSettings().localAi)])
+  lastProviders = { claude: keepPrevOnUnknown(lastProviders?.claude, c), codex: keepPrevOnUnknown(lastProviders?.codex, x), cursor: keepPrevOnUnknown(lastProviders?.cursor, cur), antigravity: keepPrevOnUnknown(lastProviders?.antigravity, ag), local }
   return lastProviders
 }
 
@@ -148,8 +149,8 @@ export async function findCodexCli(): Promise<string | null> {
 }
 
 /** 사무실 직원의 대화를 Claude Code(터미널)에서 이어서 연다. 세션은 시작한 폴더 기준으로 저장돼 있어 그 폴더에서 --resume 한다 */
-export async function openResumeInTerminal(cwd: string, sessionId: string, provider: 'claude' | 'codex' | 'cursor' | 'antigravity' | 'lmstudio' = 'claude'): Promise<boolean> {
-  if (provider === 'cursor' || provider === 'antigravity' || provider === 'lmstudio') return false
+export async function openResumeInTerminal(cwd: string, sessionId: string, provider: 'claude' | 'codex' | 'cursor' | 'antigravity' | 'local' = 'claude'): Promise<boolean> {
+  if (provider === 'cursor' || provider === 'antigravity' || provider === 'local') return false
   const isCodex = provider === 'codex'
   const bin = isCodex ? await findCodexCli() : terminalClaude()
   if (!bin) return false

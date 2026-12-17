@@ -15,7 +15,7 @@ export const sessionRoot = (provider: AiProvider, home = os.homedir()) => (provi
 
 /** 세션 기록 파일 경로 (엔진별 폴더 안에서만, 없거나 이상한 id면 null) */
 function sessionFileOf(provider: AiProvider, sessionId: string, home: string): string | null {
-  if (provider === 'cursor' || provider === 'antigravity' || provider === 'lmstudio') return null
+  if (provider === 'cursor' || provider === 'antigravity' || provider === 'local') return null
   if (!sessionId || /[\\/]|\.\./.test(sessionId)) return null
   const root = sessionRoot(provider, home)
   const file = provider === 'codex' ? findCodexRollout(root, sessionId) : findSessionFile(root, sessionId)

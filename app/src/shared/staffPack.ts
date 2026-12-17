@@ -226,8 +226,9 @@ function readStaff(raw: unknown): PackStaff {
   // 직무는 고용 화면에서 직접 입력할 수 있으니 목록에 없는 이름도 받는다. 빈 값과 너무 긴 값만 막는다
   const role = typeof raw.role === 'string' ? raw.role.trim() : ''
   if (role.length < 1 || role.length > PACK_LIMITS.roleMax) return fail('pack.err.role', { name: String(raw.name ?? '').slice(0, 40), max: PACK_LIMITS.roleMax })
-  if (raw.provider !== undefined && !PROVIDERS.includes(raw.provider as AiProvider)) return fail('pack.err.model', { model: String(raw.provider).slice(0, 30) })
-  const provider: AiProvider = PROVIDERS.includes(raw.provider as AiProvider) ? (raw.provider as AiProvider) : 'claude'
+  const rawProvider = raw.provider === 'lmstudio' ? 'local' : raw.provider
+  if (raw.provider !== undefined && !PROVIDERS.includes(rawProvider as AiProvider)) return fail('pack.err.model', { model: String(raw.provider).slice(0, 30) })
+  const provider: AiProvider = PROVIDERS.includes(rawProvider as AiProvider) ? (rawProvider as AiProvider) : 'claude'
   // Alias-based Claude models use a fixed list; dynamic providers accept provider model IDs.
   const modelOk = typeof raw.model === 'string' && (PROVIDER_CAPS[provider].modelMode === 'dynamic' ? raw.model === 'default' || PROVIDER_MODEL_RE.test(raw.model) : MODELS.includes(raw.model as ModelChoice))
   if (!modelOk) return fail('pack.err.model', { model: String(raw.model ?? '').slice(0, 30) })

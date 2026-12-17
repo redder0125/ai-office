@@ -104,6 +104,7 @@ export function openDb() {
     );
     CREATE TABLE IF NOT EXISTS chat (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, sender TEXT NOT NULL, text TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS setting (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS local_ai_chat (session_id TEXT PRIMARY KEY, messages TEXT NOT NULL, updated_at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS translation (key TEXT PRIMARY KEY, text TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS lab (id TEXT PRIMARY KEY, data TEXT NOT NULL, created_at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS knowledge (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at INTEGER NOT NULL);
@@ -242,7 +243,7 @@ export function loadHiredStaff(): StoredStaff[] {
       name: r.name,
       role: r.role,
       avatar: r.avatar,
-      provider: r.provider === 'codex' ? 'codex' : r.provider === 'cursor' ? 'cursor' : r.provider === 'antigravity' ? 'antigravity' : r.provider === 'lmstudio' ? 'lmstudio' : 'claude',
+      provider: r.provider === 'codex' ? 'codex' : r.provider === 'cursor' ? 'cursor' : r.provider === 'antigravity' ? 'antigravity' : r.provider === 'lmstudio' || r.provider === 'local' ? 'local' : 'claude',
       model: r.model as Staff['model'],
       cwd: r.cwd,
       ownCwd: r.cwd,
@@ -331,6 +332,8 @@ export const removeWorkBase = (id: string) => workBaseStore.remove(id)
 export const loadWorkBases = () => workBaseStore.load()
 
 export function deleteStaff(id: string) {
+  const session = get<{ session_id: string | null }>('SELECT session_id FROM staff WHERE id = ?', id)
+  if (session?.session_id?.startsWith('local:')) run('DELETE FROM local_ai_chat WHERE session_id = ?', session.session_id)
   workBaseStore.remove(id)
   run('DELETE FROM staff WHERE id = ?', id)
   run('DELETE FROM schedule WHERE staff_id = ?', id)
@@ -345,7 +348,27 @@ export function saveSessionId(id: string, sessionId: string | null) {
     const old = parseOldSessions(row.quick_old_sessions)
     if (!old.includes(row.session_id)) run('UPDATE staff SET quick_old_sessions = ? WHERE id = ?', JSON.stringify([...old, row.session_id]), id)
   }
+  if (row?.session_id?.startsWith('local:chat:') && row.session_id !== sessionId) run('DELETE FROM local_ai_chat WHERE session_id = ?', row.session_id)
   run('UPDATE staff SET session_id = ? WHERE id = ?', sessionId, id)
+}
+
+export type LocalAiMessage = { role: 'user' | 'assistant'; content: string }
+export function loadLocalAiMessages(sessionId: string): LocalAiMessage[] {
+  const row = get<{ messages: string }>('SELECT messages FROM local_ai_chat WHERE session_id = ?', sessionId)
+  if (!row) return []
+  try {
+    const parsed: unknown = JSON.parse(row.messages)
+    return Array.isArray(parsed) ? parsed.filter((m): m is LocalAiMessage => {
+      if (!m || typeof m !== 'object') return false
+      const message = m as Partial<LocalAiMessage>
+      return (message.role === 'user' || message.role === 'assistant') && typeof message.content === 'string'
+    }) : []
+  } catch {
+    return []
+  }
+}
+export function saveLocalAiMessages(sessionId: string, messages: LocalAiMessage[]) {
+  run('INSERT INTO local_ai_chat (session_id, messages, updated_at) VALUES (?, ?, ?) ON CONFLICT(session_id) DO UPDATE SET messages = excluded.messages, updated_at = excluded.updated_at', sessionId, JSON.stringify(messages), Date.now())
 }
 
 function parseOldSessions(raw: string | null): string[] {

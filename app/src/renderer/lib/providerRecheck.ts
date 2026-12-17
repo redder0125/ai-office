@@ -9,7 +9,7 @@ export function isProviderStale(lastCheckedAt: number, now: number): boolean {
 /** 공급자 카드 안에 붙일 버튼 — 로그인이 필요하면 로그인, 실행 실패·확인 못 함이면 다시 확인. 설치 안 됨은 업데이트 안내 글만 (다시 봐도 그대로라서) */
 export type ProviderCardAction = 'claudeLogin' | 'codexLogin' | 'recheck' | null
 
-export function providerCardAction(provider: 'claude' | 'codex' | 'cursor' | 'antigravity' | 'lmstudio', state: 'missing' | 'broken' | 'loggedOut' | 'ready' | 'unknown' | undefined): ProviderCardAction {
+export function providerCardAction(provider: 'claude' | 'codex' | 'cursor' | 'antigravity' | 'local', state: 'missing' | 'broken' | 'loggedOut' | 'ready' | 'unknown' | undefined): ProviderCardAction {
   if (state === 'loggedOut') return provider === 'claude' ? 'claudeLogin' : provider === 'codex' ? 'codexLogin' : 'recheck'
   if (state === 'broken' || state === 'unknown') return 'recheck'
   return null

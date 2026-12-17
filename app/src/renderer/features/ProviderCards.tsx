@@ -8,6 +8,10 @@ import { isProviderStale, providerCardAction } from '@/lib/providerRecheck'
 import { createLatestRequest } from '@/lib/latestRequest'
 import { useOffice } from '@/store'
 import { PROVIDERS as PROVIDER_LIST, PROVIDER_CAPS } from '@shared/providers'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/select'
+import { LOCAL_AI_PRESET_URL, type LocalAiKind } from '@shared/localAi'
 
 // 공급자(Claude·Codex) 설치·로그인 상태 카드 — 설정 화면과 첫 실행 온보딩 로그인 단계가 함께 쓴다
 
@@ -21,7 +25,7 @@ const STATE_KEY: Record<ProviderStatus['state'], TKey> = { missing: 'provider.st
 const DESC_KEY = Object.fromEntries(PROVIDERS.map((provider) => [provider, Object.fromEntries(
   (['missing', 'broken', 'loggedOut', 'ready', 'unknown'] as const).map((state) => [
     state,
-    provider === 'claude' || provider === 'codex' || (provider === 'lmstudio' && (state === 'missing' || state === 'ready')) ? `provider.${provider}.${state}` : `provider.generic.${state}`,
+    provider === 'claude' || provider === 'codex' ? `provider.${provider}.${state}` : provider === 'local' ? `provider.local.${state}` : `provider.generic.${state}`,
   ]),
 )])) as Record<AiProvider, Record<ProviderStatus['state'], TKey>>
 
@@ -110,7 +114,7 @@ export function ProviderCard({ provider, status, isChecking, onRecheck, children
         <span className="font-semibold">{PROVIDER_NAME[provider]}</span>
         <span className={cn('ml-auto flex items-center gap-1 text-xs', isReady ? 'text-status-working' : state ? 'text-status-waiting' : 'text-muted-foreground')}>
           {!status ? <Loader2Icon className="size-3.5 animate-spin" /> : isReady ? <CheckCircle2Icon className="size-3.5" /> : <CircleAlertIcon className="size-3.5" />}
-          {status ? t(STATE_KEY[status.state]) : t('provider.state.checking')}
+          {status ? t(provider === 'local' ? `provider.local.state.${status.state}` as TKey : STATE_KEY[status.state]) : t('provider.state.checking')}
         </span>
       </div>
       {status && (
@@ -127,7 +131,7 @@ export function ProviderCard({ provider, status, isChecking, onRecheck, children
       )}
       {/* 로그인이 끝나면(성공·실패 모두) 상태를 다시 본다 */}
       {action === 'codexLogin' && <CodexLogin disabled={isChecking} onDone={onRecheck} />}
-      {action === 'recheck' && onRecheck && <RecheckButton isChecking={isChecking} onCheck={onRecheck} />}
+      {(action === 'recheck' || provider === 'local') && onRecheck && <RecheckButton isChecking={isChecking} onCheck={onRecheck} />}
     </div>
   )
 }
@@ -196,8 +200,51 @@ export function ProviderSection() {
   return (
     <>
       <ProviderCards status={status} isChecking={isChecking} onRecheck={() => void check()} />
+      <LocalAiConnectionSettings isChecking={isChecking} onCheck={() => void check()} />
       <RecheckButton isChecking={isChecking} onCheck={() => void check()} />
       <InternalAiPicker status={status} />
     </>
+  )
+}
+
+function LocalAiConnectionSettings({ isChecking, onCheck }: { isChecking: boolean; onCheck: () => void }) {
+  const localAi = useOffice((s) => s.settings.localAi)
+  const [baseUrl, setBaseUrl] = useState(localAi.baseUrl)
+  useEffect(() => setBaseUrl(localAi.baseUrl), [localAi.baseUrl])
+  const save = async (next: typeof localAi) => {
+    await window.office.updateSettings({ localAi: next })
+    onCheck()
+  }
+  const changeKind = (kind: LocalAiKind) => {
+    void save({
+      kind,
+      baseUrl: kind === 'custom' ? '' : LOCAL_AI_PRESET_URL[kind],
+    })
+  }
+  return (
+    <div className="bg-card flex flex-col gap-3 rounded-xl border p-4">
+      <Label htmlFor="local-ai-kind">{t('provider.local.connection')}</Label>
+      <NativeSelect id="local-ai-kind" value={localAi.kind} onChange={(event) => changeKind(event.target.value as LocalAiKind)} className="w-56">
+        <option value="lmstudio">LM Studio</option>
+        <option value="ollama">Ollama</option>
+        <option value="custom">{t('provider.local.custom')}</option>
+      </NativeSelect>
+      <div className="flex max-w-2xl flex-col gap-1">
+        <Label htmlFor="local-ai-url">{t('provider.local.url')}</Label>
+        <Input
+          id="local-ai-url"
+          value={baseUrl}
+          onChange={(event) => setBaseUrl(event.target.value)}
+          onBlur={() => { if (baseUrl !== localAi.baseUrl) void save({ ...localAi, baseUrl }) }}
+          placeholder="http://127.0.0.1:1234/v1"
+          dir="ltr"
+          className="font-mono text-xs"
+        />
+      </div>
+      <p className="text-muted-foreground text-xs">{t('provider.local.hint')}</p>
+      <Button type="button" size="sm" variant="outline" className="w-fit" onClick={() => void save({ ...localAi, baseUrl })} disabled={isChecking}>
+        {isChecking ? <Loader2Icon className="animate-spin" /> : <RefreshCwIcon />} {t('provider.local.check')}
+      </Button>
+    </div>
   )
 }

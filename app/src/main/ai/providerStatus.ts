@@ -2,6 +2,8 @@ import { spawn, type ChildProcessByStdio } from 'node:child_process'
 import fs from 'node:fs'
 import type { Readable, Writable } from 'node:stream'
 import type { ProviderStatus } from '../../shared/types'
+import type { LocalAiConnection } from '../../shared/localAi.ts'
+import { localAiBaseUrl, localAiRootUrl } from '../../shared/localAi.ts'
 
 // 공급자 감지: electron 없이 돌아가도록 실행 파일 경로는 호출하는 쪽에서 넘긴다 (단위 테스트·번들 시험에서 그대로 쓴다)
 
@@ -81,17 +83,22 @@ export function classifyAntigravity(binaryExists: boolean, exitCode: number | nu
   return blank('unknown', 'Antigravity authentication status could not be checked')
 }
 
-/** Probe LM Studio's local server and list available LLMs without loading them. */
-export async function probeLmStudio(baseUrl = 'http://127.0.0.1:1234'): Promise<ProviderStatus> {
+/** Probe a local OpenAI-compatible server and list its available models. */
+export async function probeLocalAi(connection: LocalAiConnection): Promise<ProviderStatus> {
+  const baseUrl = localAiBaseUrl(connection)
+  if (!baseUrl) return blank('missing', 'Local AI server URL is empty')
   try {
-    const response = await fetch(`${baseUrl.replace(/\/$/, '')}/api/v1/models`, { signal: AbortSignal.timeout(2500) })
-    if (!response.ok) return blank('missing', `LM Studio returned HTTP ${response.status}`)
-    const body = await response.json() as { models?: { key?: string; type?: string; display_name?: string }[] }
-    const models = (body.models ?? []).filter((m) => !m.type || m.type === 'llm').map((m) => m.key).filter((id): id is string => Boolean(id))
-    if (!models.length) return blank('missing', 'LM Studio is running, but no downloaded LLM models were found')
-    return { ...blank('ready'), authMethod: 'Local server', models, defaultModel: models[0] ?? '' }
+    const endpoint = connection.kind === 'lmstudio' ? `${localAiRootUrl(connection)}/api/v1/models` : `${baseUrl}/models`
+    const response = await fetch(endpoint, { signal: AbortSignal.timeout(4000) })
+    if (!response.ok) return blank('missing', `Local AI server returned HTTP ${response.status}`)
+    const body = await response.json() as { models?: { key?: string; type?: string }[]; data?: { id?: string; object?: string }[] }
+    const models = connection.kind === 'lmstudio'
+      ? (body.models ?? []).filter((m) => !m.type || m.type === 'llm').map((m) => m.key).filter((id): id is string => Boolean(id))
+      : (body.data ?? []).filter((m) => !m.object || m.object === 'model').map((m) => m.id).filter((id): id is string => Boolean(id))
+    if (!models.length) return blank('missing', 'No LLM models were found on the local AI server')
+    return { ...blank('ready'), authMethod: connection.kind, models, defaultModel: models[0] ?? '' }
   } catch {
-    return blank('missing', 'LM Studio server is not reachable at http://127.0.0.1:1234')
+    return blank('missing', `Local AI server is not reachable at ${baseUrl}`)
   }
 }
 

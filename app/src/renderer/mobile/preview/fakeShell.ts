@@ -491,7 +491,7 @@ const impl: Record<string, (...args: never[]) => unknown> = {
     codex: { state: 'loggedOut', account: '', authMethod: '', plan: '', models: [], defaultModel: '', error: '' },
     cursor: { state: 'missing', account: '', authMethod: '', plan: '', models: [], defaultModel: '', error: '' },
     antigravity: { state: 'missing', account: '', authMethod: '', plan: '', models: [], defaultModel: '', error: '' },
-    lmstudio: { state: 'missing', account: '', authMethod: '', plan: '', models: [], defaultModel: '', error: '' },
+    local: { state: 'missing', account: '', authMethod: '', plan: '', models: [], defaultModel: '', error: '' },
   }),
   equipmentCatalog: () => ({ mcpServers: [], skills: [] }),
   refreshEquipment: () => ({ mcpServers: [], skills: [] }),

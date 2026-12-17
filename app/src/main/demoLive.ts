@@ -28,7 +28,7 @@ export interface DemoLive {
 export function demoProviders(env: NodeJS.ProcessEnv = process.env): ProvidersStatus | null {
   if (env[DEMO_ENV] !== '1') return null
   const ready = (authMethod: string, plan: string, models: string[]) => ({ state: 'ready' as const, account: 'you@example.com', authMethod, plan, models, defaultModel: models[0] ?? '', error: '' })
-  return { claude: ready('claude.ai', 'max', []), codex: ready('chatgpt', 'plus', ['gpt-5.6-terra', 'gpt-5.6-luna']), cursor: { state: 'missing', account: '', authMethod: '', plan: '', models: [], defaultModel: '', error: '' }, antigravity: { state: 'missing', account: '', authMethod: '', plan: '', models: [], defaultModel: '', error: '' }, lmstudio: ready('LM Studio', '', ['local-model']) }
+  return { claude: ready('claude.ai', 'max', []), codex: ready('chatgpt', 'plus', ['gpt-5.6-terra', 'gpt-5.6-luna']), cursor: { state: 'missing', account: '', authMethod: '', plan: '', models: [], defaultModel: '', error: '' }, antigravity: { state: 'missing', account: '', authMethod: '', plan: '', models: [], defaultModel: '', error: '' }, local: ready('LM Studio', '', ['local-model']) }
 }
 
 /** 켜져 있지 않거나 파일이 없으면 null */
