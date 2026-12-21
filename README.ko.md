@@ -6,7 +6,7 @@
 
 **말로 시키면 AI 직원들이 일하는 나만의 사무실.**
 
-Claude와 GPT 직원을 뽑아 일을 맡기고, 중요한 일만 결재하고, 끝나면 보고받는 무료 오픈소스 앱이에요.<br>명령어 창도, 어려운 설정도 필요 없어요.
+Claude·GPT·Cursor·Antigravity·로컬 AI 직원을 뽑아 일을 맡기고, 중요한 일만 결재하고, 끝나면 보고받는 무료 오픈소스 앱이에요.<br>명령어 창도, 어려운 설정도 필요 없어요.
 
 <a href="https://github.com/EngChooN/ai-office/releases/latest"><img alt="최신 릴리즈" src="https://img.shields.io/github/v/release/EngChooN/ai-office?include_prereleases&style=flat-square&label=최신%20릴리즈"></a>
 <a href="https://github.com/EngChooN/ai-office/releases/latest"><img alt="다운로드" src="https://img.shields.io/github/downloads/EngChooN/ai-office/total?style=flat-square&label=다운로드"></a>
@@ -29,7 +29,7 @@ Claude와 GPT 직원을 뽑아 일을 맡기고, 중요한 일만 결재하고, 
   <a href="https://github.com/EngChooN/ai-office/releases/latest/download/AI-Office-android.apk"><img alt="Android" src="https://img.shields.io/badge/Android-Download-3DDC84?style=for-the-badge&logo=android&logoColor=white"></a>
 </p>
 
-무료예요. 컴퓨터에 **Claude** 또는 **GPT(ChatGPT)** 계정 중 하나만 로그인돼 있으면 되고, 따로 가입하거나 API 키를 만들 필요는 없어요.
+무료예요. 컴퓨터에 **Claude** 또는 **GPT(ChatGPT)** 계정 중 하나만 로그인돼 있으면 바로 시작할 수 있고, 따로 가입하거나 API 키를 만들 필요는 없어요. 직원 엔진으로 **Cursor**·**Antigravity**·**로컬 AI(LM Studio·Ollama)**도 지원해요.
 
 > 처음 열 때 나오는 경고, 요구 사항, 윈도우·휴대폰 안내는 [설치 전에 읽어 주세요](#설치-전에-읽어-주세요)에 있어요.
 
@@ -38,7 +38,7 @@ Claude와 GPT 직원을 뽑아 일을 맡기고, 중요한 일만 결재하고, 
 | | 기능 | 설명 |
 |:-:|---|---|
 | 🧑‍💼 | **비서에게 먼저 말하세요** | 비서가 결재를 카드로 바로 받게 하고, 밤사이 일을 요약하고, 긴 대화도 이어 가요. 직원이 만든 파일도 찾아 줘요. |
-| 👥 | **Claude와 GPT 직원을 함께** | 직원마다 Claude와 GPT 중 어느 쪽으로 일할지 고를 수 있어요. 하나만 있어도 시작할 수 있어요. |
+| 👥 | **여러 엔진의 AI 직원을 함께** | 직원마다 Claude·GPT·Cursor·Antigravity·로컬 AI 중 어느 엔진으로 일할지 고를 수 있어요. 하나만 있어도 시작할 수 있어요. |
 | 💬 | **메신저 같은 대화방** | 말로 시키면 '받음 → 작업 중 → 완료'가 보여요. 답장·예약·끼어들기도 돼요. |
 | ✅ | **중요한 일은 결재로** | 위험한 일은 무엇을 하는지 한 줄로 알려 주고 먼저 물어요. 바꾼 파일은 되돌릴 수 있어요. |
 | 🧭 | **팀장이 나눠서 진행** | 큰 일을 팀장에게 주면 계획을 나누고, 확인받은 뒤 진행해 보고해요. |
@@ -48,7 +48,7 @@ Claude와 GPT 직원을 뽑아 일을 맡기고, 중요한 일만 결재하고, 
 ## 🚀 빠른 시작
 
 1. **설치하고 로그인** — 위에서 내 컴퓨터용을 받아 열어요. 그 컴퓨터에 Claude 또는 GPT(ChatGPT)가 로그인돼 있어야 해요.
-2. **첫 직원 뽑기** — 직무를 고르고 Claude와 GPT 중 어느 쪽으로 일할지 정해요.
+2. **첫 직원 뽑기** — 직무를 고르고, Claude·GPT·Cursor·Antigravity·로컬 AI 중 어느 엔진으로 일할지 정해요.
 3. **일 맡기고 결재하기** — 단체방이나 비서에게 말로 시키고, 결재를 승인하고, 끝나면 보고를 받아요.
 
 ## 🔗 링크
@@ -59,7 +59,7 @@ Claude와 GPT 직원을 뽑아 일을 맡기고, 중요한 일만 결재하고, 
 
 ## 프로젝트 소개
 
-Claude 직원과 GPT 직원을 함께 **고용**해 하나의 사무실처럼 일을 맡기고, 결재하고, 보고받는 무료 오픈소스 데스크톱 앱(Electron)입니다. 직원은 Claude Code 또는 Codex(GPT) 세션입니다. 예전 이름은 Claude Office이며, 첫 실행 때 기존 데이터를 자동으로 복사해 옵니다(옛 폴더는 그대로 둡니다).
+Claude·GPT·Cursor·Antigravity·로컬 AI 직원을 함께 **고용**해 하나의 사무실처럼 일을 맡기고, 결재하고, 보고받는 무료 오픈소스 데스크톱 앱(Electron)입니다. 직원은 Claude Code, Codex(GPT), Cursor Agent, Antigravity, 로컬 AI(LM Studio·Ollama·OpenAI 호환 서버) 세션이고, 비서·요약 같은 앱 내부 AI는 Claude와 GPT 중에서 고릅니다. 예전 이름은 Claude Office이며, 첫 실행 때 기존 데이터를 자동으로 복사해 옵니다(옛 폴더는 그대로 둡니다).
 
 ## 설치 전에 읽어 주세요
 
@@ -75,7 +75,11 @@ Claude 직원과 GPT 직원을 함께 **고용**해 하나의 사무실처럼 �
 - 윈도우 화면 캡처·컴퓨터 조작·앱 밖에서 연 직원의 알림·질문 받기(hooks)는 1.4.4부터 지원하지만 윈도우 실기기 확인 전이에요. 문제가 있으면 이슈로 알려 주세요. 작업 결과 검토(커밋·PR)는 Git for Windows·GitHub CLI가 있어야 하고 실제 확인 전이에요.
 
 **공통 요구 사항**
-- 그 컴퓨터에 Claude(Claude Code) 또는 GPT(ChatGPT·Codex) 중 하나 이상이 로그인돼 있어야 해요. 둘 다 연결하면 직원마다 고를 수 있어요. 직원은 그 계정으로 일하고 비용도 그 계정에 청구돼요.
+- 비서·요약 같은 앱 내부 AI와 Claude·GPT 직원을 쓰려면 그 컴퓨터에 Claude(Claude Code) 또는 GPT(ChatGPT·Codex) 중 하나 이상이 로그인돼 있어야 해요. 둘 다 연결하면 직원마다 고를 수 있고, 직원은 그 계정으로 일하며 비용도 그 계정에 청구돼요.
+- **Cursor**·**Antigravity**·**로컬 AI**도 직원 엔진으로 고를 수 있어요.
+  - **Cursor** — Cursor Agent CLI(`agent`)가 설치·로그인돼 있어야 해요.
+  - **Antigravity** — Antigravity CLI(`agy`)가 설치·로그인돼 있어야 해요.
+  - **로컬 AI** — 설정에서 LM Studio Local Server(기본 `http://127.0.0.1:1234/v1`), Ollama(기본 `http://127.0.0.1:11434/v1`), 또는 OpenAI 호환 서버를 연결하고 모델이 준비돼 있어야 해요. 다운로드된 모델은 직원이 처음 일할 때 자동으로 불러와요.
 
 ## 휴대폰 연결
 
@@ -92,11 +96,11 @@ pnpm install
 pnpm start
 ```
 
-- 스택: Electron Forge + Vite · React 19 · Zustand · Tailwind 4 + shadcn/ui · Phaser 4 · SQLite(`node:sqlite`) · Claude Agent SDK · Codex app-server(GPT 직원)
-- 로그인: 별도 API 키 없이 이 컴퓨터의 Claude Code·Codex 로그인을 그대로 써요. 연결 상태는 설정에서 공급자별로 봐요.
+- 스택: Electron Forge + Vite · React 19 · Zustand · Tailwind 4 + shadcn/ui · Phaser 4 · SQLite(`node:sqlite`) · Claude Agent SDK · Codex app-server(GPT 직원) · Cursor Agent CLI·Antigravity CLI(ACP) · 로컬 AI(LM Studio·Ollama·OpenAI 호환)
+- 로그인: 별도 API 키 없이 이 컴퓨터의 Claude Code·Codex 로그인을 그대로 써요. Cursor·Antigravity는 각 CLI의 로그인을 쓰고, 로컬 AI는 LM Studio·Ollama 또는 OpenAI 호환 서버 주소를 설정해요. 연결 상태는 설정에서 공급자별로 봐요.
 - 데이터: 맥 `~/Library/Application Support/AI Office/office.db`
 - 데이터 폴더 하나는 한 앱만 써요(`office.lock`). 설치본이 켜져 있으면 개발 앱은 "이미 켜져 있어요"를 띄우고 꺼져요. 설치본을 켠 채 개발 앱·QA를 띄우려면 다른 폴더를 주세요: `AI_OFFICE_USER_DATA=~/ai-office-dev pnpm start` (옛 이름 `CLAUDE_OFFICE_USER_DATA`도 인식해요)
 - 맥 설치 파일 만들기: `cd app && pnpm make` → `app/out/make/dmg/arm64/AI-Office.dmg`
 - 윈도우 설치 파일 만들기: `cd app && pnpm install && pnpm make:win` → `app/out/make/squirrel.windows/x64/AI-Office-win-x64-Setup.exe`. 맥에는 wine이 없어 GitHub Actions `win-installer`로 만들어요. 맥에서도 `pnpm-workspace.yaml`의 `supportedArchitectures`로 윈도우 x64용 claude 실행 파일 패키지를 받아 둘 수 있어요(설정을 바꾼 뒤 `pnpm install` 한 번).
 - 폴더: `app/`(앱: `src/main` 메인 프로세스, `src/renderer` 화면, `src/shared` 공용 타입) · `android/`(휴대폰 앱) · `site/`(소개 사이트) · `docs/`(명세·조사 기록)
-- 문서: [CONTEXT.md](CONTEXT.md)(처음 보는 사람을 위한 맥락, 직원 두 종류 설명 포함) · [intro.html](intro.html)(소개 슬라이드) · [SPEC.md](SPEC.md)(결정된 명세) · [CHANGELOG.md](CHANGELOG.md)(변경 이력)
+- 문서: [CONTEXT.md](CONTEXT.md)(처음 보는 사람을 위한 맥락) · [intro.html](intro.html)(소개 슬라이드) · [SPEC.md](SPEC.md)(결정된 명세) · [CHANGELOG.md](CHANGELOG.md)(변경 이력)

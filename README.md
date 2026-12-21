@@ -6,7 +6,7 @@
 
 **Just say it — your own office of AI staff gets to work.**
 
-A free, open-source app: hire Claude and GPT staff, hand out work in plain words, approve only the important parts, and get a report when it's done.<br>No command line. No hard setup.
+A free, open-source app: hire staff powered by Claude, GPT, Cursor, Antigravity or local AI, hand out work in plain words, approve only the important parts, and get a report when it's done.<br>No command line. No hard setup.
 
 <a href="https://github.com/EngChooN/ai-office/releases/latest"><img alt="latest release" src="https://img.shields.io/github/v/release/EngChooN/ai-office?include_prereleases&style=flat-square&label=latest%20release"></a>
 <a href="https://github.com/EngChooN/ai-office/releases/latest"><img alt="downloads" src="https://img.shields.io/github/downloads/EngChooN/ai-office/total?style=flat-square&label=downloads"></a>
@@ -29,7 +29,7 @@ A free, open-source app: hire Claude and GPT staff, hand out work in plain words
   <a href="https://github.com/EngChooN/ai-office/releases/latest/download/AI-Office-android.apk"><img alt="Android" src="https://img.shields.io/badge/Android-Download-3DDC84?style=for-the-badge&logo=android&logoColor=white"></a>
 </p>
 
-Free. You only need to be signed in to **Claude** or **GPT (ChatGPT)** on your computer — no separate account or API key.
+Free. All you need to get started is to be signed in to **Claude** or **GPT (ChatGPT)** on your computer — no separate account or API key. **Cursor**, **Antigravity** and **local AI (LM Studio · Ollama)** are supported as staff engines too.
 
 > First-launch warnings, requirements and Windows/phone details are in [Before you install](#before-you-install).
 
@@ -38,7 +38,7 @@ Free. You only need to be signed in to **Claude** or **GPT (ChatGPT)** on your c
 | | Feature | What it does |
 |:-:|---|---|
 | 🧑‍💼 | **Talk to your secretary first** | The secretary takes approvals as cards right in its reply, sums up what happened overnight, and keeps long conversations going. It also finds files your staff made. |
-| 👥 | **Claude and GPT staff together** | Choose per employee whether they work with Claude or GPT. One of them is enough to start. |
+| 👥 | **Staff on multiple engines** | Choose per employee whether they work with Claude, GPT, Cursor, Antigravity or local AI. One engine is enough to start. |
 | 💬 | **A chat room like a messenger** | Give an order and watch it go "received → working → done". Replies, scheduling and cutting in work too. |
 | ✅ | **Important things go through approval** | For risky actions, a one-line note says what will happen, and you are asked first. Changed files can be undone. |
 | 🧭 | **A team lead splits the work** | Hand a big job to a team lead: it splits the plan, gets your OK, carries it out and reports. |
@@ -48,7 +48,7 @@ Free. You only need to be signed in to **Claude** or **GPT (ChatGPT)** on your c
 ## 🚀 Quick start
 
 1. **Install and sign in** — download the one for your computer above and open it. Claude or GPT (ChatGPT) must be signed in on that computer.
-2. **Hire your first employee** — pick a role and choose whether it works with Claude or GPT.
+2. **Hire your first employee** — pick a role and choose whether it works with Claude, GPT, Cursor, Antigravity or local AI.
 3. **Hand out work and approve** — tell the group chat or your secretary in plain words, approve, and get a report when it's done.
 
 ## 🔗 Links
@@ -59,7 +59,7 @@ Free. You only need to be signed in to **Claude** or **GPT (ChatGPT)** on your c
 
 ## About this project
 
-A free, open-source desktop app (Electron) where you **hire** Claude staff and GPT staff together and run them like one office: hand out work, approve, and get reports. Staff are Claude Code or Codex (GPT) sessions. (Formerly named Claude Office — existing data is copied automatically on first launch; the old folder is left untouched.)
+A free, open-source desktop app (Electron) where you **hire** staff on Claude, GPT, Cursor, Antigravity or local AI and run them like one office: hand out work, approve, and get reports. Staff are Claude Code, Codex (GPT), Cursor Agent, Antigravity or local AI (LM Studio · Ollama · OpenAI-compatible server) sessions, and the app's internal AI (secretary, summaries) uses Claude or GPT. (Formerly named Claude Office — existing data is copied automatically on first launch; the old folder is left untouched.)
 
 ## Before you install
 
@@ -74,8 +74,12 @@ A free, open-source desktop app (Electron) where you **hire** Claude staff and G
 - Data is in `%APPDATA%\AI Office\office.db`.
 - Windows screen capture, computer control, and notifications/question handling for staff started outside the app (hooks) are supported as of 1.4.4, but have not been verified on a real Windows PC yet — if something goes wrong, please report it as an issue. Reviewing task results (commit · PR) requires Git for Windows and GitHub CLI, and has not been verified in practice yet.
 
-**Requirement for both**
-- At least one of Claude (Claude Code) or GPT (ChatGPT · Codex) must be signed in on that computer. With both connected you choose per employee. Staff work under that account, and usage is billed to it.
+**Requirements**
+- For the app's internal AI (secretary, summaries) and Claude/GPT staff, at least one of Claude (Claude Code) or GPT (ChatGPT · Codex) must be signed in on that computer. With both connected you choose per employee. Staff work under that account, and usage is billed to it.
+- **Cursor**, **Antigravity** and **local AI** can also be chosen as a staff engine.
+  - **Cursor** — the Cursor Agent CLI (`agent`) must be installed and signed in.
+  - **Antigravity** — the Antigravity CLI (`agy`) must be installed and signed in.
+  - **Local AI** — connect LM Studio Local Server (default `http://127.0.0.1:1234/v1`), Ollama (default `http://127.0.0.1:11434/v1`), or an OpenAI-compatible server in Settings and have a model ready. Downloaded models load automatically when the employee first works.
 
 ## Phone connection
 
@@ -92,11 +96,11 @@ pnpm install
 pnpm start
 ```
 
-- Stack: Electron Forge + Vite · React 19 · Zustand · Tailwind 4 + shadcn/ui · Phaser 4 · SQLite (`node:sqlite`) · Claude Agent SDK · Codex app-server (GPT staff)
-- Sign-in: no separate API key is needed; it uses the Claude Code and Codex sign-ins on this computer as is. Connection status per provider is shown in Settings.
+- Stack: Electron Forge + Vite · React 19 · Zustand · Tailwind 4 + shadcn/ui · Phaser 4 · SQLite (`node:sqlite`) · Claude Agent SDK · Codex app-server (GPT staff) · Cursor Agent CLI · Antigravity CLI (ACP) · local AI (LM Studio · Ollama · OpenAI-compatible)
+- Sign-in: no separate API key is needed; it uses the Claude Code and Codex sign-ins on this computer as is. Cursor and Antigravity use their own CLI sign-ins, and local AI uses the LM Studio, Ollama or OpenAI-compatible server address you configure. Connection status per provider is shown in Settings.
 - Data: on Mac, `~/Library/Application Support/AI Office/office.db`
 - One data folder can be used by only one app at a time (`office.lock`). If the installed app is running, the dev app shows "already running" and quits. To run the dev app or QA while the installed app is open, give it a different folder: `AI_OFFICE_USER_DATA=~/ai-office-dev pnpm start` (the old name `CLAUDE_OFFICE_USER_DATA` is still recognized)
 - Build the Mac installer: `cd app && pnpm make` → `app/out/make/dmg/arm64/AI-Office.dmg`
 - Build the Windows installer: `cd app && pnpm install && pnpm make:win` → `app/out/make/squirrel.windows/x64/AI-Office-win-x64-Setup.exe`. A Mac has no wine, so build it with the GitHub Actions `win-installer` workflow. On a Mac you can also fetch the claude executable package for Windows x64 through `supportedArchitectures` in `pnpm-workspace.yaml` (run `pnpm install` once after changing it).
 - Folders: `app/` (the app: `src/main` main process, `src/renderer` screens, `src/shared` shared types) · `android/` (phone app) · `site/` (website) · `docs/` (specs and research records)
-- Documents: [CONTEXT.md](CONTEXT.md) (background for newcomers, including the two kinds of staff) · [intro.html](intro.html) (intro slides) · [SPEC.md](SPEC.md) (decided spec) · [CHANGELOG.en.md](CHANGELOG.en.md) (change history)
+- Documents: [CONTEXT.md](CONTEXT.md) (background for newcomers) · [intro.html](intro.html) (intro slides) · [SPEC.md](SPEC.md) (decided spec) · [CHANGELOG.en.md](CHANGELOG.en.md) (change history)
