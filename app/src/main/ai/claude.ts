@@ -388,7 +388,7 @@ export class ClaudeBackend implements AiBackend {
         pathToClaudeCodeExecutable: app.isPackaged ? claudeBinaryPath() : undefined,
         persistSession: false,
         // 모델 고정(사용자 기본값이 비싼 모델일 수 있다)·턴·비용 상한 (한리뷰 M1)
-        model: claudeModelId(tierModel(o)),
+        model: claudeModelId(o.model ?? 'sonnet'),
         maxTurns: o.maxTurns,
         maxBudgetUsd: o.maxBudgetUsd,
         // 기본 도구(파일 읽기·쓰기·Bash)는 주지 않는다 — 비서 MCP 도구와, 설정이 켜져 있으면 웹 검색·웹 읽기만

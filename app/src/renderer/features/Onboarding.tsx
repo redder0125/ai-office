@@ -5,9 +5,7 @@ import { cn } from '@/lib/utils'
 import { osText } from '@/lib/platform'
 import { showToast } from '@/lib/toast'
 import { loginGate } from '@/lib/firstTaskFlow'
-import { createLatestRequest } from '@/lib/latestRequest'
 import { useOffice, useWorkMode } from '@/store'
-import type { ClaudeStatus } from '@shared/types'
 import { DONE_STEP } from '@shared/tutorial'
 import { formatWon } from '@shared/economy'
 import { Avatar } from './StaffCard'
@@ -50,36 +48,15 @@ export function Onboarding() {
     keptStep = next
     setStepState(next)
   }, [])
-  const [status, setStatus] = useState<ClaudeStatus | null>(null)
-  const [isChecking, setIsChecking] = useState(false)
   const providers = useProviders(false)
   const checkProviders = providers.check
-  // 둘 중 하나만 준비돼도 통과 — 둘 다 결과가 올 때까지는 확인 중
-  const gate = loginGate(status ? status.isLoggedIn : null, providers.status)
-
-  // Claude 조회도 겹치면 마지막에 보낸 것의 응답만 쓴다 (4초 조용한 조회·다시 확인이 겹칠 때)
-  const claudeRequests = useRef(createLatestRequest()).current
-  /** isSilent: 주기적으로 다시 볼 때 — 확인 중 표시 없이, 이미 묻는 중이면 건너뛴다 */
-  const check = useCallback(
-    async ({ isSilent = false }: { isSilent?: boolean } = {}) => {
-      if (isSilent && claudeRequests.isPending) return
-      if (!isSilent) setIsChecking(true)
-      try {
-        const { value, isLatest } = await claudeRequests.run(() => window.office.claudeStatus())
-        if (isLatest) setStatus(value)
-      } finally {
-        if (!claudeRequests.isPending) setIsChecking(false)
-      }
-    },
-    [claudeRequests],
-  )
+  const gate = loginGate(providers.status)
 
   // 로그인 단계에 들어올 때마다 두 공급자를 함께 새로 확인한다 (지난 결과를 그대로 믿지 않는다)
   useEffect(() => {
     if (step !== 'login') return
-    void check()
     void checkProviders()
-  }, [step, check, checkProviders])
+  }, [step, checkProviders])
 
   // 설정 › 안내·? 도움말에서 다시 열면 처음부터. 안내를 마치기 전에 끈 앱을 다시 켜도(연습 중이었어도) 환영부터 — 남은 연습 안내는 접는다
   const isRunningTutorial = Boolean(tut?.scenario && tut.step !== DONE_STEP)
@@ -106,15 +83,14 @@ export function Onboarding() {
   }, [step, isRunningTutorial, tut?.step, setStep])
 
   // 로그인 창을 띄운 뒤에는 둘 다 준비될 때까지 두 공급자를 조용히 다시 확인한다 (하나만 돼도 통과지만, 나머지도 되면 ✓로 보이게)
-  const isWaitingFix = step === 'login' && !gate.isChecking && !gate.isBothReady
+  const isWaitingFix = step === 'login' && !gate.isChecking && !gate.isAllReady
   useEffect(() => {
     if (!isWaitingFix) return
     const timer = setInterval(() => {
-      void check({ isSilent: true })
       void checkProviders({ isSilent: true })
     }, 4000)
     return () => clearInterval(timer)
-  }, [isWaitingFix, check, checkProviders])
+  }, [isWaitingFix, checkProviders])
 
   // 휴대폰·원격 화면에는 띄우지 않는다 — 안내의 중심인 연습과 AI 계정 확인은 PC에서 한다 (휴대폰은 처음 힌트·? 도움말만)
   if (!isLoaded || isOnboarded || step === 'practice' || IS_REMOTE_SCREEN) return null
@@ -151,7 +127,7 @@ export function Onboarding() {
     useOffice.getState().setView('map')
     void window.office.tutorialStart('task')
   }
-  const isBusy = isChecking || providers.isChecking || gate.isChecking
+  const isBusy = providers.isChecking || gate.isChecking
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay p-6">
@@ -203,12 +179,12 @@ export function Onboarding() {
             <div className="flex flex-col gap-1">
               <h1 className="text-xl font-bold">{t('onboarding.provider.title')}</h1>
               <p className="text-muted-foreground text-sm">
-                {t(gate.isChecking ? 'onboarding.provider.checkingDesc' : gate.isBothReady ? 'onboarding.provider.bothDesc' : gate.isOk ? 'onboarding.provider.passDesc' : 'onboarding.provider.gateDesc')}
+                {t(gate.isChecking ? 'onboarding.provider.checkingDesc' : gate.isAllReady ? 'onboarding.provider.bothDesc' : gate.isOk ? 'onboarding.provider.passDesc' : 'onboarding.provider.gateDesc')}
               </p>
             </div>
             <ProviderCards
               status={providers.status}
-              isChecking={isChecking || providers.isChecking}
+              isChecking={providers.isChecking}
               onRecheck={() => void checkProviders()}
               claudeExtra={
                 <div className="text-muted-foreground flex flex-col gap-1 text-xs">
@@ -224,9 +200,8 @@ export function Onboarding() {
               }
             />
             <RecheckButton
-              isChecking={isChecking || providers.isChecking}
+              isChecking={providers.isChecking}
               onCheck={() => {
-                void check()
                 void checkProviders()
               }}
             />

@@ -73,6 +73,9 @@ export function aiBackend(): AiBackend {
 /** 도구 없이 한 번만 답을 받는 호출 */
 export const askOnce = (opts: AskOptions) => aiBackend().ask(opts)
 
+/** Read Claude-specific usage without following the internal provider selection. */
+export const askClaude = (opts: AskOptions) => PROVIDER_ADAPTERS.claude.backend!.ask(opts)
+
 /** 직원 한 명의 공급자 엔진으로 답을 받는다. 그 공급자가 연결 안 돼 있거나 실패하면 앱 기본 AI로 대신 답하고 usedFallback으로 알린다 */
 export async function askAsProvider(provider: AiProvider, model: Parameters<typeof claudeModelId>[0], opts: AskOptions): Promise<AskResult & { provider: AiProvider; usedFallback: boolean }> {
   const status = config.status()

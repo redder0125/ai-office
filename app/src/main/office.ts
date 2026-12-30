@@ -171,7 +171,7 @@ import {
   type Zone,
 } from '../shared/economy'
 import { HiredStaffManager } from './hired'
-import { askAsProvider, askOnce, type createRuntime, type RateLimitInfo } from './ai'
+import { askAsProvider, askClaude, askOnce, type createRuntime, type RateLimitInfo } from './ai'
 import { createApprovalEffectAi } from './approvalEffectAi'
 import { parseLegacyApproval } from './approvalLegacy'
 import { effectOf } from '../shared/approvalEffect'
@@ -4270,7 +4270,7 @@ export class Office extends EventEmitter<{
     // 새로고침 버튼은 Codex 조회까지 끝나야 멈춘다
     await Promise.all([
       this.refreshCodexUsage(),
-      askOnce({ prompt: '.', system: 'Reply with a single dot.', tier: 'light', cwd: os.homedir(), onRateLimit: (info) => this.onRateLimit(info) }),
+      askClaude({ prompt: '.', system: 'Reply with a single dot.', tier: 'light', cwd: os.homedir(), onRateLimit: (info) => this.onRateLimit(info) }),
     ])
     return this.planUsage
   }

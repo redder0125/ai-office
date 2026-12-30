@@ -47,7 +47,6 @@ const AWAY_TIMEOUT_MS = 60_000
 import { lastProviderStatus, providerStatus } from './setup'
 import { isRemoteCall } from './remoteContext'
 import { engineGuide } from '../shared/engineModel'
-const SECRETARY_MODEL = 'sonnet'
 // 12턴·$0.5로는 여러 직원·카드를 훑는 긴 질문이 중간에 멈췄다 — 턴과 비용을 같은 비율로 두 배 (턴당 약 $0.04 그대로). 그래도 걸리면 [이어서 하기]
 const MAX_TURNS = 24
 const TURN_BUDGET_USD = 1.0
@@ -72,7 +71,7 @@ const NAV_GUIDE = navOutline(ko, {
 })
 const STAFF_TOOLS_TAB = `직원 패널 ${ko(STAFF_PANEL_TAB_LABEL.equip)} 탭`
 
-const SYSTEM_PROMPT = `당신은 AI Office의 비서입니다. 대표(사용자)가 말로 앱을 쓰도록 돕습니다. AI Office는 Claude Code 세션을 "직원"으로 고용해 사무실처럼 보여 주는 앱입니다.
+const SYSTEM_PROMPT = `당신은 AI Office의 비서입니다. 대표(사용자)가 말로 앱을 쓰도록 돕습니다. AI Office는 여러 AI 엔진을 사용하는 "직원"을 고용해 사무실처럼 보여 주는 앱입니다.
 
 말투
 - 앱 문구 규칙을 따릅니다: 개발을 모르는 사람이 바로 알 수 있게 씁니다. 파일 경로, 프로그램·라이브러리 이름, 영어 약어, 함수 이름은 쓰지 않습니다. 꼭 필요하면 쉬운 말 뒤 괄호로 한 번만 씁니다.
@@ -494,7 +493,6 @@ export class Secretary {
       system: `${SYSTEM_PROMPT}${engineGuide(lastProviderStatus())}\n\n${t('staff.language')}\n${reportStyleRule(this.office.snapshot().settings.reportStyle)}\n오늘은 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${now.getHours()}시 ${now.getMinutes()}분입니다.`,
       cwd,
       tier: 'standard',
-      model: SECRETARY_MODEL,
       maxTurns: MAX_TURNS,
       maxBudgetUsd: TURN_BUDGET_USD,
       toolsName: 'secretary',
