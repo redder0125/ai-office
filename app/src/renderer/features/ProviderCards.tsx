@@ -163,11 +163,11 @@ function InternalAiPicker({ status }: { status: ProvidersStatus | null }) {
   const eligible = PROVIDERS.filter((p) => PROVIDER_CAPS[p].supportsInternalAi)
   const selected: AiProvider = eligible.includes(internalAi as AiProvider) ? internalAi as AiProvider : eligible[0]
   // main(aiSelect)과 같은 기준: Claude는 '확인 못 함'도 쓸 수 있는 것으로 본다
-  const isUsable = (p: AiProvider) => (status ? status[p].state === 'ready' || (p === 'claude' && status[p].state === 'unknown') : p === eligible[0])
+  const isUsable = (p: AiProvider) => (status ? status[p]?.state === 'ready' || (p === 'claude' && status[p]?.state === 'unknown') : p === eligible[0])
   return (
     <div className="flex flex-col gap-1.5 border-t pt-3">
       <span className="text-sm font-medium">{t('provider.internalAi.title')}</span>
-      <div className="flex gap-2" role="radiogroup" aria-label={t('provider.internalAi.title')}>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('provider.internalAi.title')}>
         {eligible.map((p) => (
           <Button
             key={p}

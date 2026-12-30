@@ -12,7 +12,12 @@ import type { AiBackend, SecretaryEvent } from '../src/main/ai/types.ts'
 import type { ProviderStatus, ProvidersStatus } from '../src/shared/types.ts'
 
 const st = (state: ProviderStatus['state']): ProviderStatus => ({ state, account: '', authMethod: '', plan: '', models: [], defaultModel: '', error: '' })
-const both = (claude: ProviderStatus['state'], codex: ProviderStatus['state']): ProvidersStatus => ({ claude: st(claude), codex: st(codex) })
+const both = (
+  claude: ProviderStatus['state'],
+  codex: ProviderStatus['state'],
+  cursor: ProviderStatus['state'] = 'missing',
+  antigravity: ProviderStatus['state'] = 'missing',
+): ProvidersStatus => ({ claude: st(claude), codex: st(codex), cursor: st(cursor), antigravity: st(antigravity), local: st('missing') })
 
 test('내부 AI 공급자: 감지 전·한쪽만 ready·둘 다 ready', () => {
   assert.deepEqual(internalProviders('codex', null), ['claude'])
@@ -22,6 +27,8 @@ test('내부 AI 공급자: 감지 전·한쪽만 ready·둘 다 ready', () => {
   assert.deepEqual(internalProviders('auto', both('ready', 'ready')), ['claude', 'codex'])
   assert.deepEqual(internalProviders('codex', both('ready', 'ready')), ['codex', 'claude'])
   assert.deepEqual(internalProviders('codex', both('loggedOut', 'loggedOut')), ['claude'])
+  assert.deepEqual(internalProviders('cursor', both('loggedOut', 'loggedOut', 'ready', 'ready')), ['cursor', 'antigravity'])
+  assert.deepEqual(internalProviders('antigravity', both('ready', 'ready', 'ready', 'ready')), ['antigravity', 'claude', 'codex', 'cursor'])
 })
 
 test('내부 AI 공급자: Claude를 확인 못 함(시간 초과)이어도 후보에서 빠지지 않는다', () => {

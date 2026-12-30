@@ -499,6 +499,7 @@ export class Secretary {
       maxBudgetUsd: TURN_BUDGET_USD,
       toolsName: 'secretary',
       tools: toolsHandle.config,
+      allowedToolNames: toolsHandle.toolNames,
       webSearch: this.office.snapshot().settings.isSecretaryWebOn,
     })
     this.q = q

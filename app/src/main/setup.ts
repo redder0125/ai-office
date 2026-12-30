@@ -76,7 +76,7 @@ export async function providerStatus(): Promise<ProvidersStatus> {
   })()
   const antigravity = (async () => {
     const command = antigravityCommand()
-    if (!command) return classifyCursor(false, '', null)
+    if (!command) return classifyAntigravity(false, null)
     try {
       await run(command.file, [...command.args.slice(0, -1), 'login', '--status'], { timeout: STATUS_TIMEOUT_MS, windowsHide: true })
       const ready = classifyAntigravity(true, 0)

@@ -59,7 +59,7 @@
 
 ## 关于本项目
 
-同时**雇用** Claude、GPT、Cursor、Antigravity 或本地 AI 员工，像一间办公室一样分配工作、审批、接收汇报的免费开源桌面应用（Electron）。员工是 Claude Code、Codex（GPT）、Cursor Agent、Antigravity 或本地 AI（LM Studio · Ollama · OpenAI 兼容服务器）会话，秘书与摘要等应用内部 AI 从 Claude 和 GPT 中选择。旧名称为 Claude Office，首次启动时会自动复制已有数据（旧文件夹保持不动）。
+同时**雇用** Claude、GPT、Cursor、Antigravity 或本地 AI 员工，像一间办公室一样分配工作、审批、接收汇报的免费开源桌面应用（Electron）。员工是 Claude Code、Codex（GPT）、Cursor Agent、Antigravity 或本地 AI（LM Studio · Ollama · OpenAI 兼容服务器）会话，秘书与摘要等应用内部 AI 可从 Claude、GPT、Cursor 和 Antigravity 中选择。旧名称为 Claude Office，首次启动时会自动复制已有数据（旧文件夹保持不动）。
 
 ## 安装前请阅读
 
@@ -75,7 +75,7 @@
 - Windows 上的屏幕截图、电脑操作以及在应用外启动的员工的通知与提问接收（hooks）自 1.4.4 起支持，但尚未在 Windows 真机上验证，如有问题请通过 issue 告诉我们。审查任务结果（提交 · PR）需要 Git for Windows 和 GitHub CLI，尚未实际验证。
 
 **共同前提条件**
-- 使用秘书、摘要等应用内部 AI 和 Claude、GPT 员工时，该电脑上需已登录 Claude（Claude Code）或 GPT（ChatGPT · Codex）中的至少一个。两者都连接时可按员工选择。员工使用该账户工作，费用也计入该账户。
+- 使用 Claude、GPT 员工时，该电脑上需已登录 Claude（Claude Code）或 GPT（ChatGPT · Codex）中的至少一个（秘书与摘要等应用内部 AI 也支持选择 Cursor 和 Antigravity）。两者都连接时可按员工选择。员工使用该账户工作，费用也计入该账户。
 - **Cursor**、**Antigravity** 和 **本地 AI** 也可作为员工引擎选择。
   - **Cursor** — 需已安装并登录 Cursor Agent CLI（`agent`）。
   - **Antigravity** — 需已安装并登录 Antigravity CLI（`agy`）。

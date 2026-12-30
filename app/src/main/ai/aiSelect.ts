@@ -10,10 +10,10 @@ export function internalProviders(setting: InternalAi, status: ProvidersStatus |
   const eligible = PROVIDERS.filter((p) => PROVIDER_CAPS[p].supportsInternalAi)
   if (!status) return eligible.includes('claude') ? ['claude'] : eligible
   // Claude를 확인 못 했으면(시간 초과) 감지 전처럼 후보로 둔다 — 응답이 늦었다고 내부 AI에서 빠지면 안 된다
-  const ready = eligible.filter((p) => status[p].state === 'ready' || (p === 'claude' && status[p].state === 'unknown'))
+  const ready = eligible.filter((p) => status[p]?.state === 'ready' || (p === 'claude' && status[p]?.state === 'unknown'))
   if (!ready.length) return eligible.includes('claude') ? ['claude'] : eligible
   // auto는 Claude 우선 (기존 사용자 동작 유지)
-  const first: AiProvider = setting === 'codex' && PROVIDER_CAPS.codex.supportsInternalAi ? 'codex' : 'claude'
+  const first: AiProvider = eligible.includes(setting as AiProvider) ? setting as AiProvider : 'claude'
   return ready.includes(first) ? [first, ...ready.filter((p) => p !== first)] : ready
 }
 

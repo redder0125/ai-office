@@ -59,7 +59,7 @@ Claude・GPT・Cursor・Antigravity・ローカルAIの社員を雇って仕事�
 
 ## プロジェクトについて
 
-Claude・GPT・Cursor・Antigravity・ローカルAI の社員を一緒に**採用**し、ひとつのオフィスのように仕事を任せ、承認し、報告を受ける無料・オープンソースのデスクトップアプリ（Electron）です。社員は Claude Code、Codex（GPT）、Cursor Agent、Antigravity、ローカルAI（LM Studio・Ollama・OpenAI 互換サーバー）のセッションで、秘書や要約などのアプリ内部 AI は Claude と GPT から選びます。旧名称は Claude Office で、初回起動時に既存データを自動コピーします（旧フォルダーはそのまま残ります）。
+Claude・GPT・Cursor・Antigravity・ローカルAI の社員を一緒に**採用**し、ひとつのオフィスのように仕事を任せ、承認し、報告を受ける無料・オープンソースのデスクトップアプリ（Electron）です。社員は Claude Code、Codex（GPT）、Cursor Agent、Antigravity、ローカルAI（LM Studio・Ollama・OpenAI 互換サーバー）のセッションで、秘書や要約などのアプリ内部 AI は Claude・GPT・Cursor・Antigravity から選びます。旧名称は Claude Office で、初回起動時に既存データを自動コピーします（旧フォルダーはそのまま残ります）。
 
 ## インストール前にお読みください
 
@@ -75,7 +75,7 @@ Claude・GPT・Cursor・Antigravity・ローカルAI の社員を一緒に**採�
 - Windows の画面キャプチャ・コンピューター操作・アプリの外で起動した社員の通知・質問の受け取り（hooks）は 1.4.4 から対応していますが、Windows 実機での確認はまだです。問題があれば issue でお知らせください。作業結果のレビュー（コミット・PR）には Git for Windows と GitHub CLI が必要で、実機での確認はまだです。
 
 **共通の必要条件**
-- 秘書・要約などのアプリ内部 AI と Claude・GPT の社員を使うには、そのパソコンで Claude（Claude Code）または GPT（ChatGPT・Codex）のどちらか1つ以上にログインしていること。両方つなぐと社員ごとに選べます。社員はそのアカウントで働き、料金もそのアカウントに請求されます。
+- Claude・GPT の社員を使うには、そのパソコンで Claude（Claude Code）または GPT（ChatGPT・Codex）のどちらか1つ以上にログインしていること（秘書・要約などのアプリ内部 AI は Cursor・Antigravity も選べます）。両方つなぐと社員ごとに選べます。社員はそのアカウントで働き、料金もそのアカウントに請求されます。
 - **Cursor**・**Antigravity**・**ローカルAI** も社員のエンジンとして選べます。
   - **Cursor** — Cursor Agent CLI（`agent`）がインストールされ、ログインしていること。
   - **Antigravity** — Antigravity CLI（`agy`）がインストールされ、ログインしていること。

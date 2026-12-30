@@ -33,9 +33,9 @@ export const isEngineMismatch = (provider: AiProvider, model: ModelChoice) => pr
 /** 준비된 엔진과 모델 입력 규칙을 비서에게 안내한다. */
 export function engineGuide(status: ProvidersStatus | null | undefined): string {
   if (!status) return ''
-  const ready = PROVIDERS.filter((p) => status[p].state === 'ready')
+  const ready = PROVIDERS.filter((p) => status[p]?.state === 'ready')
   if (!ready.length) return ''
-  const models = (provider: AiProvider) => status[provider].models.length ? status[provider].models.map((m) => `"${m}"`).join(' · ') : '없음'
+  const models = (provider: AiProvider) => status[provider]?.models.length ? status[provider].models.map((m) => `"${m}"`).join(' · ') : '없음'
   return `
 
 엔진(고용)

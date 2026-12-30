@@ -5,6 +5,7 @@ import { CodexBackend } from './codexBackend'
 import { ClaudeBackend, ClaudeRuntime, claudeModelId } from './claude'
 import { CursorRuntime } from './cursor'
 import { AntigravityRuntime } from './antigravity'
+import { AcpSecretaryBackend } from './acpSecretaryBackend'
 import { LocalAiRuntime } from './localAi'
 import { FallbackBackend } from './fallback'
 import { internalProviders, shouldFallback } from './aiSelect'
@@ -24,8 +25,16 @@ export interface ProviderAdapter {
 export const PROVIDER_ADAPTERS: Record<AiProvider, ProviderAdapter> = {
   claude: { createRuntime: (onEvent) => new ClaudeRuntime(onEvent), backend: new ClaudeBackend(), modelId: (model) => claudeModelId(model) },
   codex: { createRuntime: (onEvent) => new CodexRuntime(onEvent), backend: new CodexBackend(), modelId: (model) => model === 'default' ? undefined : model },
-  cursor: { createRuntime: (onEvent) => new CursorRuntime(onEvent), modelId: (model) => model === 'default' ? undefined : model },
-  antigravity: { createRuntime: (onEvent) => new AntigravityRuntime(onEvent), modelId: (model) => model === 'default' ? undefined : model },
+  cursor: {
+    createRuntime: (onEvent) => new CursorRuntime(onEvent),
+    backend: new AcpSecretaryBackend('cursor', { defaultModel: (p) => config.status()?.[p]?.defaultModel || undefined }),
+    modelId: (model) => model === 'default' ? undefined : model,
+  },
+  antigravity: {
+    createRuntime: (onEvent) => new AntigravityRuntime(onEvent),
+    backend: new AcpSecretaryBackend('antigravity', { defaultModel: (p) => config.status()?.[p]?.defaultModel || undefined }),
+    modelId: (model) => model === 'default' ? undefined : model,
+  },
   local: { createRuntime: (onEvent) => new LocalAiRuntime(onEvent), modelId: (model) => model === 'default' ? undefined : model },
 }
 
@@ -67,7 +76,7 @@ export const askOnce = (opts: AskOptions) => aiBackend().ask(opts)
 /** 직원 한 명의 공급자 엔진으로 답을 받는다. 그 공급자가 연결 안 돼 있거나 실패하면 앱 기본 AI로 대신 답하고 usedFallback으로 알린다 */
 export async function askAsProvider(provider: AiProvider, model: Parameters<typeof claudeModelId>[0], opts: AskOptions): Promise<AskResult & { provider: AiProvider; usedFallback: boolean }> {
   const status = config.status()
-  const ready = provider === 'claude' ? !status || status.claude.state !== 'missing' && status.claude.state !== 'broken' && status.claude.state !== 'loggedOut' : status?.[provider].state === 'ready'
+  const ready = provider === 'claude' ? !status || status.claude.state !== 'missing' && status.claude.state !== 'broken' && status.claude.state !== 'loggedOut' : status?.[provider]?.state === 'ready'
   if (ready) {
     try {
       const own = provider === 'claude' ? { ...opts, model } : { ...opts, model: undefined, modelId: modelIdFor(provider, model) }

@@ -5,7 +5,9 @@ import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { useNow } from '@/features/status'
 import { CARD_TTL_MS } from '@shared/secretaryTools'
-import type { SecretaryBatchItem, SecretaryCard, SecretaryStep } from '@shared/types'
+import { ENGINE_NAME } from '@shared/engineModel'
+import { PROVIDER_CAPS, PROVIDERS } from '@shared/providers'
+import type { AiProvider, SecretaryBatchItem, SecretaryCard, SecretaryStep } from '@shared/types'
 import { t, tr, type TKey } from '@shared/i18n'
 import { NativeSelect } from '@/components/ui/select'
 import { useProviders } from '../ProviderCards'
@@ -145,16 +147,19 @@ export function ConfirmCard({ card }: { card: SecretaryCard }) {
               {isEditing && s.editable && (
                 <div className="grid grid-cols-1 gap-1.5 @md:grid-cols-2">
                   {Object.entries(s.editable).map(([name, value]) => {
-                    const engine = edits[i + 1]?.엔진 ?? s.editable?.엔진
-                    const models = engine === 'codex' ? ['default', ...(providers?.codex.models ?? [])] : ['default', 'fable', 'opus', 'sonnet', 'haiku']
+                    const engine = (edits[i + 1]?.엔진 ?? s.editable?.엔진 ?? 'claude') as AiProvider
+                    const models = PROVIDER_CAPS[engine]?.modelMode === 'dynamic'
+                      ? ['default', ...(providers?.[engine]?.models ?? [])]
+                      : ['default', 'fable', 'opus', 'sonnet', 'haiku']
                     const cur = edits[i + 1]?.[name] ?? value
                     return (
                       <label key={name} className="text-muted-foreground flex items-center gap-1.5 text-[11px]">
                         <span className="w-14 shrink-0">{name}</span>
                         {name === '엔진' ? (
                           <NativeSelect value={cur} onChange={(e) => setEdits((ed) => ({ ...ed, [i + 1]: { ...ed[i + 1], 엔진: e.target.value, ...(s.editable?.모델 !== undefined ? { 모델: 'default' } : {}) } }))}>
-                            <option value="claude">Claude</option>
-                            <option value="codex">GPT</option>
+                            {PROVIDERS.map((p) => (
+                              <option key={p} value={p}>{ENGINE_NAME[p]}</option>
+                            ))}
                           </NativeSelect>
                         ) : name === '모델' ? (
                           <NativeSelect value={cur} onChange={(e) => setEdit(i + 1, name, e.target.value)}>

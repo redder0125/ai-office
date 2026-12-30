@@ -32,6 +32,7 @@ export type RuntimeEvent =
   | { type: 'text'; text: string }
   /** 쓰고 있는 답 글 조각 (글자가 나오는 대로). 다 쓰면 같은 글이 text로 한 번 더 온다 */
   | { type: 'textDelta'; text: string }
+  | { type: 'tool'; name: string; input: Record<string, unknown> }
   | { type: 'fileTouched'; path: string }
   /** 앱이 보내지 않은 턴을 엔진이 스스로 시작 (Codex /goal 이어 하기) — 이 턴의 result를 업무 끝으로 받는다 */
   | { type: 'autoTurn' }
@@ -130,6 +131,8 @@ export interface SecretaryRunOpts {
   /** 비서 도구 서버 이름 — 이 이름의 도구만 허용한다 */
   toolsName: string
   tools: RuntimeMcpServer
+  /** Tool names registered on the secretary MCP server, used to allow bare MCP tool names in ACP backends. */
+  allowedToolNames?: readonly string[]
   /** 웹 검색·웹 읽기를 연다 (설정 '비서 웹 검색'). 파일·명령 도구는 이와 상관없이 막는다 */
   webSearch: boolean
 }

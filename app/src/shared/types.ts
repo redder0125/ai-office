@@ -31,7 +31,7 @@ export type ChatReservationAction = 'send' | 'cancel' | 'skip' | 'pause' | 'resu
 /** 직원·내부 AI를 돌리는 공급자 (고용 후 변경 불가) */
 export type AiProvider = (typeof import('./providers.ts').PROVIDERS)[number]
 /** 앱 내부 AI(비서·요약)가 쓸 공급자 — auto는 쓸 수 있는 쪽 (둘 다면 Claude) */
-export type InternalAi = 'auto' | 'claude' | 'codex'
+export type InternalAi = 'auto' | 'claude' | 'codex' | 'cursor' | 'antigravity'
 /** Claude 모델 별칭 */
 export type ClaudeModel = 'default' | 'fable' | 'opus' | 'sonnet' | 'haiku'
 /** 직원 모델: Claude는 별칭, Codex는 'default' 또는 model/list의 모델 id */

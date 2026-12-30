@@ -164,6 +164,8 @@ export function stopLocalMcp() {
 export interface LocalMcpHandle {
   /** 세션에 넘길 연결 정보 */
   config: RuntimeMcpServer
+  /** Registered tool names on this handle */
+  toolNames: readonly string[]
   /** 이 등록의 토큰을 폐기한다 */
   dispose(): void
 }
@@ -179,6 +181,7 @@ export function registerLocalMcp(owner: string, name: string, tools: LocalTool[]
   owners.set(`${owner}/${name}`, token)
   return {
     config: { type: 'http', url: `http://127.0.0.1:${port}/mcp`, headers: { Authorization: `Bearer ${token}` } },
+    toolNames: tools.map((t) => t.name),
     dispose() {
       registrations.delete(token)
       if (owners.get(`${owner}/${name}`) === token) owners.delete(`${owner}/${name}`)

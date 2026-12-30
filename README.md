@@ -59,7 +59,7 @@ Free. All you need to get started is to be signed in to **Claude** or **GPT (Cha
 
 ## About this project
 
-A free, open-source desktop app (Electron) where you **hire** staff on Claude, GPT, Cursor, Antigravity or local AI and run them like one office: hand out work, approve, and get reports. Staff are Claude Code, Codex (GPT), Cursor Agent, Antigravity or local AI (LM Studio · Ollama · OpenAI-compatible server) sessions, and the app's internal AI (secretary, summaries) uses Claude or GPT. (Formerly named Claude Office — existing data is copied automatically on first launch; the old folder is left untouched.)
+A free, open-source desktop app (Electron) where you **hire** staff on Claude, GPT, Cursor, Antigravity or local AI and run them like one office: hand out work, approve, and get reports. Staff are Claude Code, Codex (GPT), Cursor Agent, Antigravity or local AI (LM Studio · Ollama · OpenAI-compatible server) sessions, and the app's internal AI (secretary, summaries) can be chosen from Claude, GPT, Cursor, or Antigravity. (Formerly named Claude Office — existing data is copied automatically on first launch; the old folder is left untouched.)
 
 ## Before you install
 
@@ -75,7 +75,7 @@ A free, open-source desktop app (Electron) where you **hire** staff on Claude, G
 - Windows screen capture, computer control, and notifications/question handling for staff started outside the app (hooks) are supported as of 1.4.4, but have not been verified on a real Windows PC yet — if something goes wrong, please report it as an issue. Reviewing task results (commit · PR) requires Git for Windows and GitHub CLI, and has not been verified in practice yet.
 
 **Requirements**
-- For the app's internal AI (secretary, summaries) and Claude/GPT staff, at least one of Claude (Claude Code) or GPT (ChatGPT · Codex) must be signed in on that computer. With both connected you choose per employee. Staff work under that account, and usage is billed to it.
+- To use Claude or GPT staff, at least one of Claude (Claude Code) or GPT (ChatGPT · Codex) must be signed in on that computer (the app's internal AI for secretary and summaries also supports Cursor and Antigravity). With both connected you choose per employee. Staff work under that account, and usage is billed to it.
 - **Cursor**, **Antigravity** and **local AI** can also be chosen as a staff engine.
   - **Cursor** — the Cursor Agent CLI (`agent`) must be installed and signed in.
   - **Antigravity** — the Antigravity CLI (`agy`) must be installed and signed in.

@@ -3,7 +3,8 @@
 // 줄마다 사전 키+인자(I18nText)로 만들어 카드에 같이 저장한다 — 화면은 그때 언어로, detail 글자는 한국어로
 
 import type { OfficeMethod } from '../shared/officeApiShape.ts'
-import type { Settings } from '../shared/types.ts'
+import type { AiProvider, Settings } from '../shared/types.ts'
+import { ENGINE_NAME } from '../shared/engineModel.ts'
 import { parseRoom } from '../shared/chatRooms.ts'
 import { SECRETARY_TOOLS, type SecretaryRisk } from '../shared/secretaryTools.ts'
 import { shopItem } from '../shared/economy.ts'
@@ -58,7 +59,7 @@ function valueText(key: string, v: unknown, nameOf: NameOf): I18nArg {
   if (ID_LIST_FIELDS.has(key) && Array.isArray(v)) return list(v.map((x) => idText(x, nameOf)))
   if (key === 'approvalMode' && typeof v === 'string') return APPROVAL_MODES.has(v) ? L(`secretary.v.approval.${v}` as TKey) : v
   if (key === 'weekdays' && Array.isArray(v)) return { list: v.map((d) => (Number(d) >= 0 && Number(d) <= 6 ? L(`secretary.v.weekday.${Number(d)}` as TKey) : String(d))), sep: '·' }
-  if (key === 'provider' && typeof v === 'string') return v === 'codex' ? 'GPT' : v === 'claude' ? 'Claude' : v
+  if (key === 'provider' && typeof v === 'string') return ENGINE_NAME[v as AiProvider] ?? v
   if (key === 'cwd' || key === 'projectDir') return v ? String(v) : L('secretary.v.noFolder')
   if (typeof v === 'boolean') return L(v ? 'secretary.v.on' : 'secretary.v.off')
   if (typeof v === 'string') return v === '' ? L('secretary.v.empty') : quote(v)
